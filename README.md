@@ -5,7 +5,7 @@ Zinafzar (زین‌افزار, weaponry) holds skills and MCP servers for Claude
 ```text
 zinafzar/
 ├── .claude-plugin/   # Marketplace listing every plugin
-├── plugins/shared/   # Plugins every host reads
+├── plugins/          # Plugins every host reads
 └── docs/             # Guidelines and standards
 ```
 
