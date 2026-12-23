@@ -1,0 +1,85 @@
+# [CHROME]
+
+Covers web and `chrome://` pages in a running Chrome session through `chrome-devtools`.
+
+## [01]-[CONNECTION]
+
+For work that needs an existing sign-in or browser setting, use `chrome-devtools status` to find an attached daemon. Start in attach mode when Chrome is already running with remote debugging enabled:
+
+```bash
+chrome-devtools start --autoConnect --categoryExtensions
+```
+
+- Use a disposable browser profile for tests and demos. Run headless for web workflows and use a graphical test runner for window behavior
+- Pages keep the owner's sign-ins, extensions, and settings, and `--output-format json` prints each result as JSON
+- Chrome can display a permission prompt when a daemon first connects. Reuse an established connection for the same browser session
+- Connections end when the daemon stops, Chrome quits, or `restartBrowser()` runs. Reattach after confirming the same browser session is available
+
+## [02]-[PAGES]
+
+Page commands take `pageId` from `list_pages`. Use the existing task tab for signed-in work:
+- In a disposable browser, `new_page <url> --background` creates a test tab. Close it with `close_page <pageId>`
+- `take_snapshot <pageId>` prints element `uid`s that `click <pageId> <uid>`, `fill`, `hover`, and `evaluate_script --args` take
+- `evaluate_script '<source>' --pageId <pageId>` takes `async () => ...` source and returns JSON values
+- `navigate_page` and `new_page` refuse `chrome:` URLs other than `chrome://newtab` and `chrome://inspect`
+- Chrome Web Store pages take `click` on Add to Chrome, and the owner answers Chrome's Add extension dialog
+- `install_extension` loads an unpacked build folder and prints its id, and `list_extensions` lists unpacked extensions alone
+- `reload_extension` reinstalls an unpacked extension from its folder and closes its open pages, and `uninstall_extension` removes it
+- Chrome drops an extension `install_extension` or `reload_extension` installed at its next start, unless its page ran `chrome.runtime.reload()` after
+
+## [03]-[CHROME_PAGES]
+
+Use Chrome's own settings and extension controls for privileged pages. Inspect page internals in DevTools on a disposable profile when debugging browser behavior.
+
+## [04]-[SETTINGS]
+
+As Chrome rewrites `Local State` and `Default/Preferences` on exit, each change calls an API of Chrome's own pages and shows as if clicked, and `jq` over either file only confirms a value.
+
+Expressions on `chrome://settings` read and write prefs:
+- `chrome.settingsPrivate.getAllPrefs(cb)` lists each pref with `key` and `value`
+- `chrome.settingsPrivate.setPref("<key>", <value>, "", cb)` writes one and reports false for a pref an extension controls or one already at its value
+- Prefs keyed `synthetic.*` change through a click on inner `cr-toggle` of the `settings-toggle-button` holding their `pref.key`
+- Settings drawn as a `<select>` take its `value` and a dispatched `change` event
+- `chrome.send("setMetricsReportingEnabled", [<bool>])` sets usage reports, a setting with no pref
+
+Expressions on `chrome://settings/manageProfile` set profile name and theme:
+- `chrome.send("setProfileName", ["<name>"])` renames the profile
+- `handler_.setSeedColor({ value: 0xFF<RRGGBB> }, <variant>)` of element `cr-theme-color-picker` sets the theme seed in `browser.theme.user_color2`
+- Variants are 1 tonal spot, 2 neutral, 3 vibrant, and 4 expressive
+- Theme extensions replace the seed theme and disable glass frame (`glass_frame.enabled`)
+
+## [05]-[FLAGS]
+
+Expressions on `chrome://flags` call its page proxy:
+- `(await import("chrome://flags/flags_browser_proxy.js")).FlagsBrowserProxyImpl.getInstance()` returns the page's proxy
+- `requestExperimentalFeatures()` lists each flag with `internal_name` and `options`, `options` absent for an on-off flag
+- `options[<index>].selected` marks the option a flag holds, `enabled` an on-off flag, and `is_default` reads false on each flag with a choice
+- `selectExperimentalFeature("<flag>", <index>)` picks an option by its index in `options`
+- `enableExperimentalFeature("<flag>", <bool>)` sets an on-off flag
+- Code picks and reads back an option by `options[<index>].description`, as Chrome reorders a flag's options across releases
+- `exportFlags()` resolves `{ enabled_flags, customized_flags }`, each held option as `<flag>@<index>`
+- `resetAllFlags()` clears every choice, and `importFlags(<object>)` merges into choices already set
+- `exportFlags()` and `importFlags()` end the browser process unless flag `import-export-flags` is enabled
+- `restartBrowser()` restarts Chrome with its tabs and applies flags, which `Local State` `browser.enabled_labs_experiments` holds from then on
+- Flags under an expired milestone appear after `temporary-unexpire-flags-m<milestone>` is enabled and Chrome restarts
+- Enabled changes nothing on a feature the `--enable-features` list of `chrome://version/?show-variations-cmd` holds
+- `Default` leaves a feature to Chrome's code and field trials, either of which can enable it, and `Disabled` alone holds one off
+
+## [06]-[EXTENSIONS]
+
+Expressions on `chrome://extensions` and on an extension's own pages change installed extensions:
+- `chrome.developerPrivate.updateExtensionConfiguration` takes `extensionId` with `fileAccess`, `incognitoAccess`, or `pinnedToToolbar`
+- `chrome.developerPrivate.loadUnpacked({ failQuietly: true, populateError: true })` opens a folder picker, its load lasting across starts
+- Folder pickers take a sidebar row, then a folder row, then Select, and Chrome resolves a symlink to its target
+- `chrome.developerPrivate.updateExtensionCommand({ extensionId, commandName, keybinding })` binds a shortcut a reinstall left inactive
+- Extension pages open as `chrome-extension://<id>/<page>`, where `browser.runtime.sendMessage(<message>)` sends what a page's own script sends
+- Dashboard of uBlock Origin Lite takes `{ what: "applyRulesets", enabledRulesets }` and `{ what: "setDefaultFilteringMode", level }`
+- Dashboard of uBlock Origin Lite answers `{ what: "getOptionsPageData" }` with its settings
+- Filtering level 3 (Complete) of uBlock Origin Lite holds once `browser.permissions.contains({ origins: ["<all_urls>"] })` returns true
+
+## [07]-[LIMITS]
+
+Changes stay inside the owner's setup:
+- Changes write no policy row to domain `com.google.Chrome`, as any policy row marks Chrome managed and disables auto browse
+- Chrome's password, passkey, autofill, card, wallet, and sign-in features stay disabled under a password manager, flags included
+- Owner signs in to Google and answers each permission grant

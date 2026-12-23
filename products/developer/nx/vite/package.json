@@ -1,0 +1,33 @@
+{
+    "name": "@rasm/nx-vite",
+    "version": "0.1.0",
+    "description": "Nx plugin inferring Vite builds, and development and preview servers for configs serving an app",
+    "files": [
+        "dist/**/*.js",
+        "dist/**/*.d.ts"
+    ],
+    "type": "module",
+    "sideEffects": false,
+    "imports": {
+        "#/*": "./*.ts"
+    },
+    "exports": {
+        ".": "./plugin.ts",
+        "./package.json": "./package.json"
+    },
+    "dependencies": {
+        "@rasm/nx": "workspace:*",
+        "effect": "catalog:"
+    },
+    "devDependencies": {
+        "@nx/devkit": "catalog:",
+        "@types/node": "catalog:",
+        "vite": "catalog:"
+    },
+    "peerDependencies": {
+        "@nx/devkit": "catalog:peers",
+        "@nx/js": "catalog:peers",
+        "nx": "catalog:peers",
+        "vite": "catalog:peers"
+    }
+}

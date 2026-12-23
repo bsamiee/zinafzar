@@ -1,0 +1,45 @@
+{
+    "name": "@rasm/vite",
+    "version": "0.1.0",
+    "description": "Vite builds of Node single executables, build-time macros, emitting source files as assets, and failing the build on every Rolldown warning",
+    "files": [
+        "dist/**/*.js",
+        "dist/**/*.d.ts"
+    ],
+    "type": "module",
+    "sideEffects": false,
+    "imports": {
+        "#/*": "./*.ts"
+    },
+    "exports": {
+        "./checks": "./checks.ts",
+        "./emit-files": "./emit-files.ts",
+        "./macros": "./macros.ts",
+        "./ready-signal": "./ready-signal.ts",
+        "./single-executable": "./single-executable.ts",
+        "./package.json": "./package.json"
+    },
+    "dependencies": {
+        "@rasm/http": "workspace:*",
+        "@rasm/process": "workspace:*",
+        "unplugin-macros": "catalog:"
+    },
+    "devDependencies": {
+        "@effect/platform-node": "catalog:",
+        "@nx/devkit": "catalog:",
+        "@types/node": "catalog:",
+        "effect": "catalog:",
+        "vite": "catalog:"
+    },
+    "peerDependencies": {
+        "@effect/platform-node": "catalog:peers",
+        "@nx/devkit": "catalog:peers",
+        "effect": "catalog:peers",
+        "vite": "catalog:peers"
+    },
+    "peerDependenciesMeta": {
+        "@nx/devkit": {
+            "optional": true
+        }
+    }
+}

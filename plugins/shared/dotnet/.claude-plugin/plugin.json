@@ -1,0 +1,6 @@
+{
+    "name": "dotnet",
+    "description": "C# result and effect types, LanguageExt, Mapperly, memory, Thinktecture, UI, and debugging",
+    "author": { "name": "Bardia Samiee" },
+    "interface": { "displayName": ".NET", "shortDescription": "C# result and effect types, LanguageExt, Mapperly, memory, Thinktecture, UI, and debugging", "brandColor": "#090909" }
+}

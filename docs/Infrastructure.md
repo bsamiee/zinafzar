@@ -1,0 +1,67 @@
+# [INFRASTRUCTURE]
+
+Forge describes the machines and their services. The [cloud program](../infra/cloud.ts) reads the standalone Forge flake selected by [the lock](../flake.lock) and manages the fleet and application resources in Pulumi Cloud. The [repository definitions](../infra/repositories.ts) hold every repository's settings, environments, variables and secret names.
+
+## [01]-[CLOUD]
+
+First apply runs locally with `nx deploy @rasm/infra`. The command creates or selects `bsamiee/rasm-infra/rasm`. Preview and destroy select existing stacks. Preview with `nx dry-run @rasm/infra`. Both preview and apply refresh provider state.
+
+- Start with the Pulumi organization, GitHub repository, Google project, Cloudflare account, zone and Zero Trust organization, Tailscale account, Doppler projects and each owner's GitHub integration, 1Password vault and cache signing key already in place
+- Sign in with `gcloud auth login --update-adc`. Doppler config `deploy` supplies provider credentials, `PULUMI_ACCESS_TOKEN`, the provider's `DOPPLER_IAC_TOKEN` and `OP_SERVICE_ACCOUNT_TOKEN`. Enter those by hand for the first apply
+- Import existing provider objects under their declared resource names before managing them. Associate each DNS address with its address-based resource name and each owner device with its node ID. The stack owns the entire tailnet DNS configuration, including global and split resolvers
+- After the initial apply, GitHub Actions uses environment `deploy`. The Google trust condition binds the immutable repository ID and the service accounts bind individual environments
+- 1Password holds each secret as item `<NAME>` with field `token`. Applies read every named item in one `op inject` call
+- Applies write those values to Doppler configs and GitHub environment secrets, and Doppler syncs `release` to its GitHub environment
+- Previews read no item, so a changed value first shows in an apply
+- To rotate a secret, edit its item and deploy. To add one, also add its name to the repository definitions
+- `nx deploy <project>` selects production on the default branch, unpushed commits included, and preview elsewhere
+- Workflow runs of that branch detached at their own commit select production too
+- Nx passes the hosted configs and tracks their imports and package manifests
+- One `App.Binding.Webhook` supplies the production URL and binding name. The Worker reads the signing value from the infrastructure stack
+- `main` in `infra/package.json` names the module exporting `program`, which returns the name, variables and resources of a run's stack
+- `--operation=destroy` removes a stack in place of applying it, `--exclude=<urn>` leaves a resource alone, and `--dryRun` previews either
+- Cloud operations refresh provider state first. Pulumi Cloud keeps the history of every update
+
+## [02]-[LOCAL_CONTAINERS]
+
+`nx install @rasm/infra` uses Doppler config `dev`. Machines sharing one Docker engine share the Pulumi Cloud stack `local.<engine host>.<local domain>` and its per-app stacks. Supply Pulumi Cloud access in that config or the invoking session. An engine outside Forge's inventory takes a digest of its Docker engine ID in place of the host and keeps its state in `$XDG_STATE_HOME/pulumi`. Local buckets, lifecycle rules, credentials and bindings use the engine and workspace name, and preview retention still applies.
+
+- `nx install` uses the engine of the host Forge's `dockerHost` names, over SSH, or the machine's own. `DOCKER_HOST` overrides both
+- App images build on that engine's own BuildKit, whatever builders the caller's machine lists, and pull base images as the Docker Hub account of `dev`
+- T3 Code tunnels previews from the engine host's loopback
+- Containers use the engine's default log driver
+- Apps state CPU and memory as `limits` and shutdown time as `gracefulShutdownTimeout` in their hosting config
+- Packages declaring a Docker client and .NET projects resolving `Testcontainers` hold `containers` in `metadata.channels`, which opens the channel to each suite and benchmark they run
+- Suites with the channel run on their engine's machine, where its socket, mapped ports and bind paths resolve
+- Suites pull images with the registry configuration in the folder `DOCKER_CONFIG` names, and without credentials where the host exports none
+- Pulumi places the development CA certificate in 1Password. Forge installs it in the Mac system keychain. Doppler `dev` carries the wildcard leaf and key. Docker uploads both files and the TLS configuration to Traefik
+- Authelia supplies `Remote-User` and `Remote-Email`. Gotenberg answers at `https://gotenberg.rasm.localhost`. Run `nx install <project>` to add an app to the same network
+- `nx codegen @rasm/infra` generates the Doppler and 1Password providers. `nx upgrade @rasm/infra` updates provider and image pins
+
+## [03]-[HOSTS]
+
+[Forge](https://github.com/bsamiee/Parametric_Forge) owns installation, activation, enrollment and runtime credentials. Its typed listeners describe the address, port and transport. Public routes select a DNS owner. The HTTPS record at that host advertises its actual protocols and port. Atuin, Nx Cache and the niks3 API are public through Traefik, niks3 behind Cloudflare's proxy. niks3 clients upload archives to R2 with presigned URLs. Grafana and telemetry use tailnet Services.
+
+Each host runs an OpenTelemetry Collector on loopback, the one endpoint `OTEL_EXPORTER_OTLP_ENDPOINT` states to its programs. The collector names the host, queues on disk while Derby is out of reach, and stores the metrics a Grafana panel reads. A new metric needs its panel in Forge first.
+
+- `nix run .#install -- <host>` provisions a new identity. Connection errors on existing hosts stop the install. Replacement with `--force-wipe` erases the disk, including Atuin records. No backup is made
+- To recover Derby without its builder, check out the Forge revision containing its final SSH identities
+- Run `nix eval --raw .#hydraJobs.x86_64-linux.recovery` there. The last part of the printed path names the recovery archive
+- Fetch it with `gh run download --name <name> --dir <store>`, or join and extract the `<name>.zip.*` files of a Forge release
+- Run `nix run .#install -- --force-wipe --from file:///absolute/path/to/store derby`. The store supplies disko and the system closure
+- Apply the tailnet policy before enrollment. The installer retires the previous node by ID before reboot. The installer empties the one-time enrollment key once the new machine is online
+- `redeploy switch` activates the calling host and managed peers. `redeploy switch <host>` selects one. Compare the path each switch prints with `nix eval --json .#lib.deployment`. Host telemetry records the running revision. An error during cleanup can follow a successful switch
+
+## [04]-[CACHES]
+
+- Public Nix reads use the Cloudflare domain on the existing `nix-cache` R2 bucket. Only Derby's niks3 service needs the signing key and write credentials. Its local PostgreSQL database tracks references for daily garbage collection with a 30-day retention period
+- Forge enables niks3 automatic upload on NixOS and macOS. CI pushes paths to the public niks3 route with GitHub OIDC tokens through `Mic92/niks3-action`, bound to the repository owner and `main`. Hosts push with the niks3 API token that Pulumi generates in 1Password
+- Nx tasks share one cache on Derby. Machines reach it at `nx-cache` directly, and GitHub runners at `nx-cache-ci` through Cloudflare, as some runners cannot connect to Derby's provider. Cloudflare refuses entries above 100 MB, which `nx-cache` accepts
+- Objects from the former writer need separate accounting because they predate the niks3 database. R2 aborts incomplete multipart uploads in both caches. Only the `nx-cache` bucket has age-based object expiry
+
+## [05]-[GOOGLE_CLOUD]
+
+Workload identity pool `github` in project `rasm-release` restricts GitHub OIDC by immutable repository ID. Service account bindings restrict impersonation to the `release` and `deploy` environments.
+
+- `chrome-web-store` publishes Chrome Web Store releases from environment `release`
+- `deploy` reconciles Google Cloud project and IAM resources from environment `deploy`

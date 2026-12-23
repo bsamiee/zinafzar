@@ -1,0 +1,135 @@
+root = true
+
+# --- [EDITORCONFIG] ---------------------------------------------------------------------
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_size = 4
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{entitlements,plist}]
+indent_style = tab
+
+[{*.pkl,*.xcstrings,*.xctestplan,vcpkg.json}]
+indent_size = 2
+
+# --- [SHFMT] ----------------------------------------------------------------------------
+
+[*.{bash,sh}]
+case_indent = true
+language_dialect = bash
+simplify = true
+
+# --- [DOTNET] ---------------------------------------------------------------------------
+
+[*.{cs,csx}]
+
+# --- [CODE_STYLE]
+
+csharp_prefer_braces = false
+csharp_style_allow_blank_line_after_colon_in_constructor_initializer_experimental = false
+csharp_style_allow_blank_line_after_token_in_arrow_expression_clause_experimental = false
+csharp_style_allow_blank_line_after_token_in_conditional_expression_experimental = false
+csharp_style_allow_blank_lines_between_consecutive_braces_experimental = false
+csharp_style_expression_bodied_constructors = true
+csharp_style_expression_bodied_local_functions = true
+csharp_style_expression_bodied_methods = true
+csharp_style_expression_bodied_operators = true
+csharp_style_namespace_declarations = file_scoped
+csharp_style_prefer_local_over_anonymous_function = false
+csharp_style_prefer_top_level_statements = false
+dotnet_style_allow_multiple_blank_lines_experimental = false
+dotnet_style_allow_statement_immediately_after_block_experimental = false
+dotnet_style_parentheses_in_arithmetic_binary_operators = never_if_unnecessary
+dotnet_style_require_accessibility_modifiers = always
+
+# --- [FORMATTING]
+
+csharp_new_line_before_catch = false
+csharp_new_line_before_else = false
+csharp_new_line_before_finally = false
+csharp_new_line_before_members_in_anonymous_types = false
+csharp_new_line_before_members_in_object_initializers = false
+csharp_new_line_before_open_brace = none
+csharp_new_line_between_query_expression_clauses = false
+max_line_length = 200
+
+# --- [NAMING]
+
+dotnet_naming_rule.constants.severity = error
+dotnet_naming_rule.constants.style = pascal_case
+dotnet_naming_rule.constants.symbols = constants
+dotnet_naming_rule.instance_fields.severity = error
+dotnet_naming_rule.instance_fields.style = underscore_camel_case
+dotnet_naming_rule.instance_fields.symbols = instance_fields
+dotnet_naming_rule.interfaces.severity = error
+dotnet_naming_rule.interfaces.style = i_pascal_case
+dotnet_naming_rule.interfaces.symbols = interfaces
+dotnet_naming_rule.locals.severity = error
+dotnet_naming_rule.locals.style = camel_case
+dotnet_naming_rule.locals.symbols = locals
+dotnet_naming_rule.members.severity = error
+dotnet_naming_rule.members.style = pascal_case
+dotnet_naming_rule.members.symbols = members
+dotnet_naming_rule.static_fields.severity = error
+dotnet_naming_rule.static_fields.style = s_camel_case
+dotnet_naming_rule.static_fields.symbols = static_fields
+dotnet_naming_rule.type_parameters.severity = error
+dotnet_naming_rule.type_parameters.style = t_pascal_case
+dotnet_naming_rule.type_parameters.symbols = type_parameters
+dotnet_naming_style.camel_case.capitalization = camel_case
+dotnet_naming_style.i_pascal_case.capitalization = pascal_case
+dotnet_naming_style.i_pascal_case.required_prefix = I
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_style.s_camel_case.capitalization = camel_case
+dotnet_naming_style.s_camel_case.required_prefix = s_
+dotnet_naming_style.t_pascal_case.capitalization = pascal_case
+dotnet_naming_style.t_pascal_case.required_prefix = T
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_symbols.constants.applicable_kinds = field, local
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_symbols.instance_fields.applicable_accessibilities = private, internal, private_protected
+dotnet_naming_symbols.instance_fields.applicable_kinds = field
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_symbols.locals.applicable_kinds = parameter, local
+dotnet_naming_symbols.members.applicable_kinds = namespace, class, struct, enum, delegate, method, property, event, field, local_function
+dotnet_naming_symbols.static_fields.applicable_accessibilities = private, internal, private_protected
+dotnet_naming_symbols.static_fields.applicable_kinds = field
+dotnet_naming_symbols.static_fields.required_modifiers = static
+dotnet_naming_symbols.type_parameters.applicable_kinds = type_parameter
+
+# --- [OVERRIDES]
+
+[tests/**/*.cs]
+# `xUnit` suppresses CA1515 for test classes alone, their fixtures and benchmarks are public too, and test methods keep the runner's context
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.MA0004.severity = none
+
+[libs/typescript/developer/nx/msbuild/Program.cs]
+# MSBuild loads public logger classes alone
+dotnet_diagnostic.CA1515.severity = none
+
+[tests/benchmarks/dotnet/**.cs]
+# BenchmarkDotNet derives generated runner types from benchmark classes
+MA0053.public_class_should_be_sealed = false
+
+[products/developer/roslyn/taraz/Taraz.*/Templates/**.cs]
+# Template rows contain source patterns that analyzer rules rewrite
+generated_code = true
+
+[NativeMethods.g.cs]
+# Native code writes the fields of the structs ClangSharp generates
+dotnet_diagnostic.CS0649.severity = none
+
+# --- [MSBUILD_BUILDCHECK] ---------------------------------------------------------------
+
+[*.{csproj,props,targets}]
+# PropertiesUsageCheck reports allowed reads of DesignTimeBuild and optional environment properties in conditions
+build_check.BC0201.severity = none
+# PropertiesUsageCheck retains out-of-scope reads across project evaluations, flagging SDK targets
+build_check.BC0202.severity = none
+build_check.BC0303.severity = error

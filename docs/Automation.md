@@ -1,0 +1,152 @@
+# [AUTOMATION]
+
+Rasad and Atelier read and drive macOS applications through Accessibility actions, application scripting, and process-targeted input.
+
+## [01]-[PARTS]
+
+Rasad and Atelier share an automation server. Each product supplies an entry point and instructions, passing its application scripts, object renders, logs and interface descriptions to `AutomationTools.layer`.
+
+Atelier claims the `com.adobe.` bundle prefix through `AutomationServerClaim` in `Info.plist` and drives matching applications alone. Rasad lists them with the server that owns them (`drivenBy`), refuses to open them and drives every other application.
+
+Atelier adds Adobe behavior to the shared tools:
+- Scripting dictionaries come from Adobe's caches
+- `execute_script` type-checks scripts of applications with TypeScript declarations and refuses a failing body before it runs
+- `view` renders a document object through the linked UXP plug-in without a window
+- `inspect` joins UXP interface descriptions and Adobe toolbars to the Accessibility tree
+- Tools of linked plug-ins and Adobe's own MCP servers appear beside the shared tools
+
+## [02]-[RUNTIME]
+
+Each product runs as a Node process and a Swift process:
+
+```mermaid
+flowchart LR
+    agent(["Agent"])
+    node["Node server<br/>launchd agent, localhost port"]
+    swift["Swift automation server<br/>the app's own executable"]
+    apps(["Mac applications"])
+
+    agent -->|MCP over HTTP| node
+    node -->|JSON lines on stdin and stdout| swift
+    swift -->|Accessibility, Apple Events, window server, screen capture| apps
+```
+
+Opening Rasad or Atelier starts both processes:
+1. Opening the app from Applications registers launch agent `<bundle identifier>.server` on the port its plugin `.mcp.json` URL names
+2. `launchd` holds the port and starts `Contents/Helpers/<product> Server`, the Node server built from the product's `server/main.ts`
+3. Node server starts the app executable as a child process with piped stdin
+4. Executable sees a pipe or socket on stdin and serves requests (`AutomationServer.main`) in place of registering the agent again
+
+Tool calls take the same path in both products:
+1. Agent calls a tool, for example `act`, over MCP
+2. Tool code in `libs/typescript/ai/automation-tools` decides what to do
+3. Tool sends a request to the Swift server through `libs/typescript/macos/automation/client.node.ts`
+4. `AutomationRequest` in `libs/swift/macos/Automation/Server/AutomationServer.swift` decodes and dispatches the request
+5. `Automation` reads or drives the application and replies
+6. Tool returns structured results omitting locators, element tags, and empty defaults, flattening plain labels and scalars, captures as image blocks
+
+Swift pushes changes to installed applications, running instances, application events, interface observations and the login session. Node reads memory, thermal and system load pressure directly through `@rasm/darwin/host`.
+
+## [03]-[REQUESTS]
+
+[AutomationClient](../libs/typescript/macos/automation/client.node.ts) declares every request. Each line holds a JSON message, and a request returns one result or a stream of chunks:
+- Swift encodes variants with `_tag` and failures with `$error`, and the client keeps nested causes and each attempted input route in order
+- Sessions track one running instance each, serialize window, dialog and control updates and read back once notifications settle
+- Accessibility workers batch reads and order requests by priority, and a new sheet interrupts a walk through its parent
+- Interface trees name menus by their opener and mark unshown menus `closed`. Panels, popovers and dialogs a menu opens stay open after the call
+- Interface maps remember containers other than web areas and toolbars between runs, and each handle keeps its own references into the tree
+- `inspect` groups matches under their containers, and a waiting call skips notifications that leave the tree unchanged
+
+## [04]-[HANDLES]
+
+Each agent has its own handle. First calls without a `handle` issue one, and results hold it only on issue or renewal. Pass it back on later calls:
+- Handles hold target, attached applications, departed instance IDs, interface reads, interned refs, and waiting notices
+- Server restarts restore the target, attachments, departed instance IDs and notices from `handles.sqlite`, and drop interface reads and refs
+- Attached instances that exit during a server restart report their exit once it is back, and `applications open` accepts their IDs
+- Calls keep their handle alive, and state clears once idle for `retention` (one hour by default)
+- Calls passing an emptied handle restart it under the same id, and the next result names `applications open`
+- Calls return `early` past `answer-within` (50 seconds by default) or on a prompt, hang or exit, and a `finished` notice holds the result
+- Shared-handle answers drain queued notices before their result, and failed calls return one JSON block with `failure`, `handle`, and `notices`
+
+## [05]-[TARGET_AND_ATTACHMENT]
+
+Target and attachment decide what an agent hears.
+
+- Target is the app `inspect`, `clipboard`, `act`, `execute_script`, and `view` act on. `view` of a document captures every application showing it
+- `view` of `all` without a target captures every display, menu bar and Dock included
+- `applications open` sets the target
+- Attached applications are every unclaimed app a call names (`open`, single-app `list`, `close`, `diagnostics`)
+- Attachments last for the handle's life, by bundle, through target changes, quits, crashes, and relaunches by any route
+- Target instances and instances a running call holds use active observation, which registers the session's supported Accessibility notifications
+- `act` and `inspect` use active observation on any instance they reach
+- Active observation sets `AXManualAccessibility` where an application accepts it, and passive observation clears it
+- Other attached instances use passive observation, which registers Accessibility notifications for window, sheet, and drawer creation
+- Passive sessions read a window when the window server reports it, which is how they see a new dialog
+- `Watches` in `target.ts` holds one watch per attached running instance, switches its mode as handles change, and releases it when unattached
+- Failed watches reach every handle attaching the instance as a notice
+
+Notices reaching a handle depend on its target and attachments:
+
+| [INDEX] | [APPLICATION]        | [NOTICES]                                                                                                   |
+| :-----: | :------------------- | :---------------------------------------------------------------------------------------------------------- |
+|  [01]   | Target               | Everything: windows, dialogs, hides, announcements, exits                                                   |
+|  [02]   | Attached, not target | Window and dialog openings with text and buttons, closures, consent prompts, hangs and their reports, exits |
+|  [03]   | Not attached         | Nothing                                                                                                     |
+
+Dialogs in an attached application other than the target name `applications open <application>` as their answer, as `act` reaches only the target. Applications no call has ever named reach no agent, so an agent working in an application launched elsewhere (a script, a test, another MCP server) names it once through `applications`.
+
+## [06]-[STEPS]
+
+`act` sends a step to the selected application and returns the evidence it received:
+- Select an Accessibility action when available. For canvas input, pass the `image` ID returned by `view` as `space`. Use `in` to select a window
+- `act`, `view` rectangles, and `inspect` point queries share the same pixel transform. Set `space: "screen"` for absolute screen points
+- Image points fail with `StaleImage` once their window moves, resizes, or closes, and an omitted `space` takes the window's latest image
+- `inspect` with `at: [x, y]` reports role, attributes, and actions of the Accessibility hit, and `act` takes its session reference
+- Set `through: "window"` to exclude temporary window promotion. Set `from: "focused"` to request it when the target needs local focus
+- Background focus, chrome buttons, `Cmd+<key>`, and Chromium `contenteditable` route through `InputRoute.withActivation` or keyboard entry
+- Extension-owned windows resolve to their remote input window through `inputWindow`, and Chromium inputs fall back to `textViaMarkers()` on read-back
+- `observe: ["pixels"]` checks for a drawing change in the element or window when visual feedback is the expected effect
+- `accepted` records action acknowledgement. `posted` records the send and `delivered` confirms process receipt
+- `change` and `value` report an observed result. Read the affected window or value when dispatch stops at `unanswered` or `unansweredMayHaveRun`
+- `activate` brings an application forward. Observing `foreground` does so for the action and restores the previous front application
+
+Input can stop before delivery when it would interfere with another action.
+
+| [INDEX] | [REASON]             | [REFUSES]                                      | [NEXT_CALL]                     |
+| :-----: | :------------------- | :--------------------------------------------- | :------------------------------ |
+|  [01]   | `startsWindowDrag`   | Press on a draggable background or window edge | Set the frame or name a control |
+|  [02]   | `hardwareButtonHeld` | Press while the user holds a pointer button    | Retry after release             |
+|  [03]   | `foregroundRequired` | Access to a background application’s menu bar  | `act` observing `foreground`    |
+
+`ActionRunner` reads a `Standing` before and after each step, and `disturbed` in its outcome lists each invariant the step broke:
+
+| [INDEX] | [INVARIANT]   | [BROKEN_WHEN]                                                                        |
+| :-----: | :------------ | :----------------------------------------------------------------------------------- |
+|  [01]   | `pointer`     | Pointer moved while the hardware reported no motion                                  |
+|  [02]   | `front`       | Target became the front application without consent                                  |
+|  [03]   | `keyFocus`    | Target took key focus without consent                                                |
+|  [04]   | `windowOrder` | Target window rose without consent above a window of another application it overlaps |
+|  [05]   | `windowFrame` | Window that took posted input moved at the same size                                 |
+|  [06]   | `keyWindow`   | Repair changed the key window of the front application                               |
+
+- Consent is an `act` observing `foreground`
+- `windowOrder` is repaired by raising the covered windows of the front application through Accessibility, rearmost first
+- `repaired` is true where a reading after the repair shows the invariant restored
+
+## [07]-[EVENTS]
+
+Events pass from a running instance to each interested handle:
+1. `ApplicationSession` turns Accessibility, window server, process, and report folder changes into an `InstanceEvent`
+2. Swift pushes each event, and `client.node.ts` publishes it on `changes`
+3. `handle/notices.ts` filters events per handle into notices without `sequence` or `at`, while `inspect` and `act` return each event's `change`
+4. `server.ts` queues notices on the handle and drains them to the next shared-handle call that answers
+
+## [08]-[CHANGES]
+
+Changes go to the behavior's owner, and behavior both products share stays in `libs/`:
+- Reads, inputs, and captures -> `libs/swift/macos/Automation`
+- Tool behavior or text -> `libs/typescript/ai/automation-tools`
+- Which events become notices -> `handle/notices.ts`, and when notices reach an agent -> `libs/typescript/ai/mcp/server.ts`
+- New request field -> Swift request in `AutomationServer.swift`, TypeScript request in `client.node.ts`, and the tool, in one commit
+- Failure reasons pair a case in `AutomationError.swift` with an `ACTIONABLE` suggestion in `errors.ts` and a next call in `tools.ts`
+- Adobe-only behavior -> `products/apps/adobe/atelier/server`

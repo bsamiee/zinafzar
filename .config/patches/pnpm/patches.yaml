@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://json.schemastore.org/pnpm-workspace.json
+
+patchesDir: .
+
+patchedDependencies:
+    '@effect/platform-node-shared@4.2.1': '@effect__platform-node-shared@4.2.1.patch' # `ENAMETOOLONG` mapped to the `BadResource` reason `ENOTDIR` and `ELOOP` take, until `handleErrnoException` maps it in a release
+    '@types/node@26.6.12': '@types__node@26.6.12.patch' # `ListenOptions.fd`, number arguments for 64-bit FFI types, and `ZipFile` disposal, until the declarations reach Node 27
+    effect@4.2.1: effect@4.2.1.patch # Single-pass O(n) `Array.chunksOf`, `Array.groupWith`, and `RpcSerialization.makeNdjson`, `Schema.isPattern` exporting JSON Schema `pattern` for u-compatible `/v` regexes, and `HtmlHead.LinkAttributes.fetchpriority`, until upstream fixes the quadratic loops, `/v` pattern export, and `fetchpriority` declaration
+    nx@24.2.0-beta.8: nx@24.2.0-beta.8.patch # Release commit scopes honor `conventionalCommits.useCommitScope` (nrwl/nx#36427), `nx affected` finds pnpm redirects between installed versions and peer variants (nrwl/nx#36929), reads an override from the lock file edges it moved, counts `type === 'npm'` nodes alone as npm packages and keeps selecting by `nx.json` and ignore files `.nxignore` holds, non-TTY runs apply `sync.applyChanges: true`, config workers leave the database open, temporary installs drop the relative `include` and `pnpmfile`, batches run beside other workers, each holding the `--parallel` slots its `weight` scales to (nrwl/nx#37804), a batch member keeps the start Nx gave it, enters the cache when its result arrives and stays finished where its batch stops, until upstream ships each fix

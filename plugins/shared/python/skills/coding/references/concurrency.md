@@ -1,0 +1,79 @@
+# [CONCURRENCY]
+
+## [01]-[TASKS]
+
+Dependent steps chain on one result: `await (await loaded(index)).bind(named).abind(loaded)` reads an index, decodes a `Path`, and reads it while each step succeeds. An async fold with `abind` skips step calls after a fault and still pulls subsequent items. Use a bounded or short-circuiting consumer when producing those items starts work. Independent awaits start together, with the AnyIO member chosen by the shape of the work:
+- `anyio.gather` returns a typed tuple, and `paired(*await anyio.gather(loaded(left), loaded(right)))` keeps the faults of every failed read
+- `accumulated(await anyio.amap(loaded, paths))` combines a batch into one outcome holding every fault in input order
+- `async with anyio.as_completed(*coroutines) as done` yields handles as tasks finish, `await <handle>` reads each, and block exit cancels the rest
+- `create_memory_object_stream[T](<size>)` gives producers and consumers backpressure, a receiver's iteration ending when every send clone closes
+- `anyio.itertools` members (`batched(<receiver>, <n>)`, `pairwise`, `groupby`) and `anyio.functools.reduce` read a receiver as their iterable
+- `@anyio.functools.lru_cache(ttl=<seconds>)` runs one call per key while concurrent callers wait, and caches an `Error` as it caches `Ok`
+
+## [02]-[DEADLINES]
+
+Each item holds one limiter token for its work, and a deadline inside `async with limiter` times the work alone, one outside counts the token wait. `move_on_after` ends its block at the deadline, and execution continues past it to the expiry fault:
+
+```python
+async def bounded[S, T](step: Callable[[S], Awaitable[Result[T, Faults]]], limiter: anyio.CapacityLimiter, limit: timedelta, subject: S, /) -> Result[T, Faults]:
+    async with limiter:
+        with anyio.move_on_after(limit.total_seconds()):
+            return await step(subject)
+    return Error(Fault.of(Reason.EXPIRED, subject, limit))
+```
+
+`await anyio.amap(partial(bounded, loaded, limiter, limit), paths)` returns each expired item's fault beside its siblings' bytes:
+- `amap` starts every item's task at once, and the limiter bounds how many pass `async with limiter`
+- Callers own a deadline around a call, and a callee takes a limit where its deadline sits inside a scope it opens
+- Limiters bind to the first event loop entering them, and each run's entry builds one per shared resource for every batch over it
+- `anyio.Path(<path>, limiter=<limiter>)` and `open_file(..., limiter=<limiter>)` run under that limiter, and paths derived through `/` keep it
+
+## [03]-[CANCELLATION]
+
+Cancel scopes cancel at every checkpoint inside them until they exit. An `await` in a `finally` under a cancelled scope raises at its first checkpoint, before its cleanup runs. `staged` runs a step that writes a scratch path and removes the path on every exit under a shielded scope its `limit` ends:
+
+```python
+async def staged[T](step: Callable[[anyio.Path], Awaitable[Result[T, Faults]]], limit: timedelta, scratch: anyio.Path, /) -> Result[T, Faults]:
+    try:
+        return await step(scratch)
+    finally:
+        with anyio.move_on_after(limit.total_seconds(), shield=True):
+            await scratch.unlink(missing_ok=True)
+```
+
+Cancelling a task group around `staged` removes the scratch path before the group's `async with` exits, a step's fault returns after removal:
+- Releases free only what their scope acquired, and `missing_ok=True` covers a step cancelled before it wrote
+- Shields block outer cancellation alone, and the shielded deadline ends a release that hangs
+- `group.cancel(<reason>)` cancels every task, and `group.cancel_scope.cancelled_caught` reports a group that cancellation ended
+
+## [04]-[WORKERS]
+
+Workers run synchronous code off the event loop through one call shape, `await <runner>.run_sync(<function>, *<arguments>, limiter=<limiter>)`:
+
+| [INDEX] | [WORK]                                                    | [RUNNER]         | [CANCELLATION]                                       |
+| :-----: | :-------------------------------------------------------- | :--------------- | :--------------------------------------------------- |
+|  [01]   | Blocking call, native code releasing the GIL              | `to_thread`      | Waits, `abandon_on_cancel=True` discards the outcome |
+|  [02]   | CPU work holding the GIL                                  | `to_interpreter` | Waits for the worker                                 |
+|  [03]   | Extension without subinterpreter support or able to crash | `to_process`     | Waits, `cancellable=True` kills the process          |
+
+Workers run a whole synchronous pipeline in one call and return its `Result` to the loop as a value. msgspec refuses to load in a subinterpreter, and a module an interpreter worker imports takes package faults through `lazy` imports:
+
+```python
+lazy from signals.faults import Fault, Faults, Reason
+
+
+@catch(exception=SyntaxError)
+def imported(source: str, /) -> frozenset[str]:
+    return frozenset(alias.name for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Import) for alias in node.names)
+
+
+async def modules(name: str, source: str, /) -> Result[frozenset[str], Faults]:
+    return (await to_interpreter.run_sync(imported, source)).map_error(partial(Fault.of, Reason.INVALID, name))
+```
+
+`modules` parses in a subinterpreter and builds its faults in the parent:
+- Interpreter and process workers pickle the callable, arguments, and return value, a raised exception pickles back and raises at the `await`
+- `@catch` on a module-level `def` pickles under that function's own name, with a `Result` holding a caught exception intact
+- One raising call runs its `catch` inside the thread (`await to_thread.run_sync(catch(zlib.decompress, exception=zlib.error), data)`)
+- Default limiters hold 40 thread tokens every `anyio.Path` and `open_file` call shares, and `os.cpu_count()` interpreter or process tokens
+- Thread workers calling `from_thread.check_cancelled()` between steps raise a pending cancellation at that call

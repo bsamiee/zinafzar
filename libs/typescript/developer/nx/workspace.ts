@@ -1,0 +1,157 @@
+import { createRequire, findPackageJSON } from 'node:module';
+import { basename, dirname, isAbsolute, join, posix, relative, win32 } from 'node:path';
+import { escapeGlob, normalizePath } from '@nx/devkit';
+import { getDaemonClientEnvGeneration, hashObject, type PackageJsonDependencySection, PluginCache } from '@nx/devkit/internal';
+import detectIndent from 'detect-indent';
+import { detectNewlineGraceful } from 'detect-newline';
+import { Array, Effect, FileSystem, Function, flow, Option, Record, Result, Schema, type SchemaAST, SchemaTransformation, Struct, UndefinedOr } from 'effect';
+import { applyEdits, type JSONPath, type ModificationOptions, modify } from 'jsonc-parser';
+import { workspaceDataDirectoryForWorkspace } from 'nx/src/utils/cache-directory';
+import { isContainedRelativePath } from 'nx/src/utils/path';
+import { NxError } from '#/errors';
+
+// --- [VALUES] --------------------------------------------------------------------------
+
+const MACHINE_COMMAND = /\b(?:hostname|sw_vers|whoami)\b|\bid\s+-un\b|\buname\s+-n\b|\/(?:Users|opt\/homebrew)\//v;
+const MACHINE_VARIABLES: ReadonlySet<string> = new Set([
+    'HOME',
+    'USER',
+    'USERNAME',
+    'USERPROFILE',
+    'LOGNAME',
+    'HOSTNAME',
+    'TMPDIR',
+    'TEMP',
+    'TMP',
+    'PWD',
+    'OLDPWD',
+    'SHELL',
+    'PATH',
+    'SSH_AUTH_SOCK',
+    'SSH_TTY',
+    'DISPLAY',
+    'XDG_RUNTIME_DIR',
+    'TERM_SESSION_ID',
+    'ZELLIJ_SESSION_NAME',
+    'SHLVL',
+    'UID',
+    'COMPUTERNAME',
+    'APPDATA',
+    'LOCALAPPDATA',
+    'GITHUB_RUN_ID',
+    'GITHUB_RUN_ATTEMPT',
+    'RUNNER_TEMP',
+]);
+const PLATFORMS = { darwin: /(?<!\p{L})(?:apple|darwin|ios|mac(?:catalyst|osx?)?|osx|tvos)(?!\p{L})/iv, linux: /(?<!\p{L})(?:many|musl)?linux/iv, win32: /(?<!\p{L})win(?:dows)?(?!\p{L})/iv } as const;
+const STORE_PATH = /^\/nix\/store\/[0-9a-df-np-sv-z]{32}-[^\/]+(?:\/|$)/v;
+
+// --- [TYPES] ---------------------------------------------------------------------------
+
+class WorkspaceDependencies extends Schema.Opaque<WorkspaceDependencies>()(
+    Schema.Struct(Struct.Record(['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'] as const satisfies readonly PackageJsonDependencySection[], Schema.Record(Schema.String, Schema.String).pipe(Schema.withDecodingDefaultKey(Effect.succeed({}))))),
+) {
+    static readonly names = (held: WorkspaceDependencies, collections: readonly PackageJsonDependencySection[] = Struct.keys(WorkspaceDependencies.fields)): readonly string[] => Array.dedupe(collections.flatMap((collection) => Record.keys(held[collection])));
+}
+
+// --- [OPERATIONS] ----------------------------------------------------------------------
+
+const decodePackageManifest = Schema.decodeUnknownResult(Schema.Struct({ name: Schema.NonEmptyString, version: Schema.optionalKey(Schema.String) }));
+
+const findManifest = (specifier: string, base?: string | URL) =>
+    Option.fromUndefinedOr(UndefinedOr.liftThrowable(findPackageJSON)(specifier, base)).pipe(
+        Option.filter((f) => basename(f) === 'package.json'),
+        Option.getOrUndefined,
+    );
+const spelled =
+    <Name extends string>(spellings: Record.ReadonlyRecord<Name, RegExp>) =>
+    (text: string): Option.Option<Name> =>
+        Option.map(
+            Record.findFirst(spellings, (spelling) => spelling.test(text)),
+            ([name]) => name,
+        );
+const isContained = (rel: string): boolean => win32.parse(rel).root === '' && isContainedRelativePath(rel);
+const normalizeRoot = (root: string): string => posix.normalize(normalizePath(root)).replace(/\/$/v, '') || '.';
+const ancestors = (at: string): readonly string[] => Array.unfold(isAbsolute(at) ? at : normalizeRoot(at), (p) => Option.liftPredicate((isAbsolute(p) ? dirname : posix.dirname)(p), (parent) => parent !== p).pipe(Option.map((parent) => [parent, parent] as const)));
+const decode = <S extends Schema.Top, I = S['Encoded']>(schema: S, file: string, { parse = Result.succeed, options }: { readonly parse?: (input: I) => Result.Result<unknown, unknown>; readonly options?: SchemaAST.ParseOptions } = {}) => {
+    const decodeValue = Schema.decodeUnknownEffect(schema);
+    const undecodable = NxError.from({ _tag: 'Undecodable', files: [file] }, file);
+    return (input: I): Effect.Effect<S['Type'], NxError, S['DecodingServices']> => Result.match(parse(input), { onFailure: (e) => Effect.fail(undecodable(e)), onSuccess: (parsed) => decodeValue(parsed, options).pipe(Effect.mapError(undecodable)) });
+};
+const readPackageManifest = (moduleUrl: string) =>
+    Result.fromOption(Option.fromUndefinedOr(findManifest(moduleUrl)), () => NxError.of({ _tag: 'Missing', expected: 'package.json' }, moduleUrl)).pipe(
+        Result.flatMap((m) => decodePackageManifest(createRequire(moduleUrl)(m))),
+        Result.getOrThrow,
+    );
+
+const NxWorkspace = {
+    MANIFESTS: ['package.json', 'pnpm-workspace.yaml', 'lerna.json'] as const,
+    library: readPackageManifest(import.meta.url),
+    findManifest,
+    isContained,
+    isWorkspacePath: (rel: string): boolean => isContained(rel) && !normalizePath(rel).split('/').includes('node_modules'),
+    isMachineVariable: (variable: string): boolean => MACHINE_VARIABLES.has(variable.toUpperCase()),
+    isMachineCommand: (command: string): boolean => MACHINE_COMMAND.test(command),
+    isStorePath: (path: string): boolean => STORE_PATH.test(path),
+    normalizeRoot,
+    ancestors,
+    relativize: (workspaceRoot: string, absolutePath: string): string => normalizePath(relative(workspaceRoot, absolutePath)) || '.',
+    readPackageManifest,
+    decode,
+    dataDirectory: (workspaceRoot: string, ...segments: readonly string[]): string => join(workspaceDataDirectoryForWorkspace(workspaceRoot), ...segments),
+    isolatedDirectories: (root: string) => ({ NX_WORKSPACE_DATA_DIRECTORY: join(root, 'workspace-data'), NX_CACHE_DIRECTORY: join(root, 'cache') }),
+    ancestorsOrSelf: (at: string): readonly string[] => [at, ...ancestors(at)],
+    fileset: (path: string, ...globs: readonly string[]): string => posix.join('{workspaceRoot}', escapeGlob(path), ...globs),
+    projectAt: (root: string): string => `directory:${escapeGlob(root)}`,
+    slug: (name: string): string => name.replace(/^@/v, '').replaceAll('/', '-'),
+    Root: Schema.NonEmptyString.pipe(Schema.decodeTo(Schema.NonEmptyString, SchemaTransformation.transform({ decode: normalizeRoot, encode: Function.identity }))),
+    Platform: Schema.Literals(Struct.keys(PLATFORMS) satisfies readonly NodeJS.Platform[]),
+    platform: spelled(PLATFORMS),
+    architecture: spelled({ arm64: /a(?:arch|rm)64/iv, x64: /(?:amd|x|x86[\-_])64/iv }),
+    platforms: (os: readonly string[]) => NxWorkspace.Platform.literals.filter((system) => !os.includes(`!${system}`) && (os.includes(system) || os.every((entry) => entry.startsWith('!')))),
+    read: (at: string) =>
+        FileSystem.FileSystem.use((fs) => fs.readFileString(at)).pipe(
+            Effect.asSome,
+            Effect.catchReason('PlatformError', 'NotFound', () => Effect.succeed(Option.none<string>())),
+        ),
+    list: (at: string) => FileSystem.FileSystem.use((fs) => fs.readDirectory(at)).pipe(Effect.catchReason('PlatformError', 'NotFound', () => Effect.succeed(Array.empty<string>()))),
+    decodeFile: <S extends Schema.Top>(schema: S, file: string, { root = '', ...decoding }: Parameters<typeof decode<S, string>>[2] & { readonly root?: string } = {}) => FileSystem.FileSystem.use((fs) => fs.readFileString(join(root, file))).pipe(Effect.flatMap(decode<S, string>(schema, file, decoding))),
+    decodeOptionalFile: <S extends Schema.Top>(schema: S, file: string, { root = '', ...decoding }: Parameters<typeof decode<S, string>>[2] & { readonly root?: string } = {}) => NxWorkspace.read(join(root, file)).pipe(Effect.flatMap(flow(Option.map(decode<S, string>(schema, file, decoding)), Effect.transposeOption))),
+    editJson: (text: string, edits: readonly (readonly [path: Readonly<JSONPath>, value: unknown])[], options: Omit<ModificationOptions, 'formattingOptions'> = {}): string => {
+        const { type, amount } = detectIndent(text);
+        const formattingOptions = { insertSpaces: type !== 'tab', tabSize: amount, eol: detectNewlineGraceful(text) };
+        return Array.reduce(edits, text, (edited, [path, value]) => applyEdits(edited, modify(edited, [...path], value, { ...options, formattingOptions })));
+    },
+    cache: <A, Encoded>({ workspaceRoot, name, schema }: { readonly workspaceRoot: string; readonly name: string; readonly schema: Schema.Codec<A, Encoded> }) => {
+        const envGen = getDaemonClientEnvGeneration();
+        const cache = new PluginCache<{ readonly stamp: string; readonly encoded: Encoded }>(NxWorkspace.dataDirectory(workspaceRoot, `${name}.hash`));
+        const optional = Schema.decodeUnknownOption(schema);
+        const decodeCached = Schema.decodeEffect(schema);
+        const find = (key: object, stamp: string) =>
+            Option.fromUndefinedOr(cache.get(hashObject(key))).pipe(
+                Option.filter((e) => e.stamp === stamp),
+                Option.flatMap(({ encoded }) => Option.map(optional(encoded), (decoded) => ({ encoded, decoded }))),
+            );
+        return {
+            find,
+            read: <E, R>(key: object, stamp: string, compute: Effect.Effect<Encoded, E, R>): Effect.Effect<A, E | Schema.SchemaError, R> =>
+                Option.match(find(key, stamp), {
+                    onSome: ({ decoded }) => Effect.succeed(decoded),
+                    onNone: Effect.fnUntraced(function* () {
+                        const encoded = yield* compute;
+                        const decoded = yield* decodeCached(encoded);
+                        yield* getDaemonClientEnvGeneration() === envGen
+                            ? Effect.sync(() => {
+                                  cache.set(hashObject(key), { stamp, encoded });
+                                  cache.writeToDisk();
+                              })
+                            : Effect.void;
+                        return decoded;
+                    }),
+                }),
+        };
+    },
+} as const;
+
+// --- [EXPORTS] -------------------------------------------------------------------------
+
+export { NxWorkspace, WorkspaceDependencies };

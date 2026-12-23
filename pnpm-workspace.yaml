@@ -1,0 +1,106 @@
+# --- [WORKSPACE] ------------------------------------------------------------------------
+
+packages:
+    - 'libs/typescript/**'
+    - 'products/**'
+    - 'tests/**'
+    - 'plugins/*/*'
+    - '!**/dist/**'
+
+# --- [SETTINGS] -------------------------------------------------------------------------
+
+catalogMode: strict
+minimumReleaseAge: 0 # Allows pnpm to select same-day prereleases during resolution
+modulesCacheMaxAge: 0 # Reclaims orphaned packages from the modules directory on install
+saveExact: true
+verifyDepsBeforeRun: error
+
+# --- [CATALOGS] -------------------------------------------------------------------------
+
+catalog:
+
+    # --- [BUILD]
+
+    unplugin-macros: 0.23.5
+    vite: 8.4.5
+
+    # --- [COMPILERS]
+
+    '@types/node': 26.6.12
+    '@typescript/native': npm:typescript@7.2.0-dev.20261217.1 # Native TypeScript release `@effect/tsgo` supports
+    typescript: npm:@typescript/typescript6@6.0.2 # TypeScript 6.0 classic API for packages loading `typescript` by name (`@nx/eslint-plugin` through `@nx/oxlint`, `@typescript-eslint/*`, the `@pulumi/pulumi` peer `<7`, and `@nx/js` paths calling `requireClassicTypescript`), while Nx core reads `@typescript/native` >= 7.1 through its API backend
+
+    # --- [EFFECT]
+
+    '@effect/platform-node': 4.2.1
+    effect: 4.2.1
+
+    # --- [FILES]
+
+    '@types/which': 3.0.5
+    npm-run-path: 6.0.0 # PATH with every node_modules/.bin from a folder up, as nx:run-commands builds it
+    which: 7.0.0 # Executable lookup over PATH and PATHEXT
+
+    # --- [HTTP]
+
+    http-message-sig: 0.4.0 # RFC 9421 HTTP Message Signatures parser, signer, and verifier
+    ipaddr.js: 2.5.0 # IANA special-purpose IPv4 and IPv6 address registry read as range names
+    statuses: 3.0.0 # HTTP status codes and their reason phrases
+    structured-headers: 2.1.1 # RFC 9651 and RFC 8941 structured field values parser and serializer
+
+    # --- [NX]
+
+    '@nx/devkit': 24.2.0-beta.8
+    '@nx/js': 24.2.0-beta.8 # tsconfig `extends` chains the config-reading plugins hash
+    nx: 24.2.0-beta.8
+
+    # --- [OBSERVABILITY]
+
+    '@opentelemetry/semantic-conventions': 1.45.0
+
+    # --- [PARSING]
+
+    '@types/whatwg-mimetype': 5.0.0
+    detect-indent: 8.0.0 # Indentation a text states, for edits inserting in its style
+    detect-newline: 4.0.1 # Line ending a text states, for edits inserting in its style
+    jsonc-parser: 4.0.0-next.2 # JSON edits keeping layout
+    sh-syntax: 0.8.7 # mvdan/sh shell parser compiled to WebAssembly, typed syntax trees of POSIX, Bash, mksh, Bats, and Zsh
+    whatwg-mimetype: 5.0.0 # WHATWG MIME type parser, the algorithm Node MIMEType implements, for runtimes with no node:util
+
+    # --- [SEARCH]
+
+    '@orama/stopwords': 3.1.18 # English stopword list for zero-network prompt memory recall
+    porter2: 2.0.0 # Snowball English stemmer for zero-network prompt memory recall
+
+    # --- [TESTING]
+
+    '@effect/vitest': 4.2.1
+    vitest: 5.2.0-beta.3
+
+catalogs:
+    peers:
+        '@effect/platform-node': ^4.2.1
+        '@nx/devkit': '~24.2.0-0'
+        '@nx/js': '~24.2.0-0'
+        '@types/node': ^26.6.12
+        effect: ^4.2.1
+        nx: '~24.2.0-0'
+        vite: ^8.4.5
+        vitest: ^5.1.2 || ^5.2.0-0
+
+# --- [DEPENDENCY_RESOLUTION] ------------------------------------------------------------
+
+include:
+    ./.config/patches/pnpm/patches.yaml: [patchesDir, patchedDependencies]
+
+overrides:
+    '@types/node': 'catalog:'
+
+# --- [BUILDS] ---------------------------------------------------------------------------
+
+dangerouslyAllowAllBuilds: true
+
+# --- [SKILLS] ---------------------------------------------------------------------------
+
+skills:
+    dirs: [] # Keeps dependencies from linking agent skills into harness folders the plugin marketplace owns

@@ -1,0 +1,64 @@
+# [CHROME_EXTENSIONS]
+
+Chrome extension projects, from source to a Chrome Web Store item under review.
+
+Use `docs/Infrastructure.md` for service account `chrome-web-store` and its access to publisher items
+
+## [01]-[LAYOUT]
+
+Extensions sit in `products/apps/chrome/<name>/`, each file stating one part of the extension or its store item:
+- `manifest.json` — Manifest V3, with name and description read from `_locales/<locale>/messages.json`
+- `vite.config.ts` — `chromeExtension()` of `@rasm/web-extension/vite.node`, bundling extension entries, `#/*?injection` scripts, and manifest icons
+- `icons/mark.svg` — master of every icon, painted in `config.brand` of `package.json`
+- `store.json` — listing and privacy answers of the store item, and its ID once the item exists
+- `PRIVACY.md` — privacy policy the store item links, served by GitHub
+- `README.md` — behavior a user receives
+
+Extension code shares `@rasm/web-extension`:
+- `ContentUi` draws content-script UI as a manual popover in a shadow root, restores page focus on close, and releases itself when removed
+- `Zoom.forward` in the service worker and `Zoom.follow` in the content UI hold that UI at Chrome's own size under page zoom
+- `ContentUi` sets `--page-zoom` and incognito `data-incognito` on its popover, which its base stylesheet reads for `zoom` and `color-scheme`
+- `localize` sets `lang` and `dir` from the extension's UI language and fills `data-message` elements from `_locales`
+- `Shortcut.held` detects modifier-key clicks, and `ExtensionError` wraps browser extension API failures as Effect tagged errors
+
+Suites sit in `tests/products/apps/chrome/<name>/`, and `*.media.ts` files of a suite write store images:
+- `ChromeExtension.test` (`@rasm/testing/playwright/chrome-extension`) loads one Chromium per worker and uninstalls the build per test
+- Tests fail on any uncaught page error, `console.error`, or service worker error
+- `extension.act`, `command`, and `popup` trigger the extension, `toolbar` reads its badge and title, `evaluate` runs in its isolated world
+- `extension.stop` and `extension.liveWorker` stop and start the service worker, and `evaluate` on `extension.worker` waits for a start
+- `storeMedia(brand, scenes)` in `@rasm/testing/playwright/store-media` captures 1 to 5 scenes as 1280x800 `screenshot-<n>-<scene>.png`
+- Promo tiles `small-promo-tile.png` and `marquee-promo-tile.png` draw `icons/mark.svg` and the built manifest's name on `config.brand`
+- Each scene's `after` drives the page and extension, and capture waits for fonts and images in every frame, then disables animations
+
+## [02]-[TARGETS]
+
+`@rasm/nx-chrome` infers extension targets from `manifest.json`, and `@rasm/nx-playwright` infers `pack` on the media suite:
+
+| [INDEX] | [TARGET]             | [EFFECT]                                                                  |
+| :-----: | :------------------- | :------------------------------------------------------------------------ |
+|  [01]   | `pack`               | `<Name>.zip` of unpacked build, or Playwright store images on media suite |
+|  [02]   | `install`            | Unpacked build loaded into running Chrome through `chrome-devtools`       |
+|  [03]   | `deploy`             | Store item updated to `store.json`, `PRIVACY.md`, and images, submitted   |
+|  [04]   | `dry-run`            | Each change `deploy` makes, printed over files on disk                    |
+|  [05]   | `nx-release-publish` | Tagged package uploaded through Chrome Web Store API, then submitted      |
+|  [06]   | `attach`             | Package and store images attached to tag's GitHub release                 |
+
+## [03]-[STORE]
+
+`store.json` states what no other file states, and `deploy` derives every other field:
+- `item` — item ID `deploy` writes after creating the item, committed with the project
+- `category` and `description` — listing tab values
+- `purpose` — single purpose description of the privacy tab
+- `justifications` — answers to privacy tab fields `<key> justification*` by permission name, which `deploy` alone sets as the store API sets none
+- `data` — data usage categories handled, each category box checked only where listed and every other box checked
+- Homepage and support URLs come from `gh browse`, privacy policy URL from `PRIVACY.md`, and store icon from manifest icon `128`
+
+## [04]-[DEPLOY]
+
+`nx deploy <name>` drives Developer Dashboard in the owner's Chrome through `chrome-devtools --autoConnect` in a background tab it closes at completion:
+- Items absent from `store.json` -> Add a new item uploads the package and writes the item ID `nx-release-publish` requires into `store.json`
+- Listing and privacy tabs -> read before edits, then differing fields and checkboxes update and save as draft
+- Missing required fields or unknown fields -> run fails naming each field before changing any field or image
+- Images -> changed pixel groups replace files, absent groups are removed, and screenshots upload under Global screenshots
+- Changed, new, or draft items -> Submit for review
+- `nx dry-run <name>` -> prints planned changes over files on disk without rebuilding, and items with no ID print only creation

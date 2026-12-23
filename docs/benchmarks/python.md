@@ -1,0 +1,120 @@
+# [PYTHON_BENCHMARKS]
+
+`pytest-benchmark` suites under `tests/benchmarks/python/` measure Python libraries and code Blender's interpreter loads. Use `docs/benchmarks/gate.md` for the comparison and metric names.
+
+## [01]-[PACKAGES]
+
+Suites declare `rasm-testing[bench]` in their uv root's `bench` group, which brings `pytest-benchmark` and `pytest-memray`. Rejected packages:
+
+| [INDEX] | [PACKAGE]         | [REASON]                                                                |
+| :-----: | :---------------- | :---------------------------------------------------------------------- |
+|  [01]   | `pyperf`          | Workers start `sys.executable`, an interpreter without `bpy` in Blender |
+|  [02]   | `asv`             | Builds environments outside uv, with no pytest fixtures                 |
+|  [03]   | `pytest-codspeed` | Blocks `pytest-benchmark`, and needs its vendor's runner                |
+
+`pytest-memray --fail-on-increase` stays off, as it keeps a stored baseline.
+
+## [02]-[LAYOUT]
+
+```text
+tests/
+├── benchmarks/python/
+│   ├── libraries/<category>/  # rasm-bench-<category>, library interpreter
+│   └── blender/               # Blender uv root and interpreter
+│       ├── libraries/<package>/  # rasm-bench-blender-libraries, headless
+│       ├── extension/         # rasm-bench-extension, inside Blender
+│       └── <product>/         # rasm-bench-<product>, inside Blender
+└── support/python/
+    ├── testing/bench.py       # rasm.testing.bench
+    └── blender_host/bench/    # rasm.blender_host.bench: scenes, devices, Cycles log
+```
+
+- Projects are uv members without `[build-system]`, and Blender projects take a `suites` row in `nx.json`
+- Folders nest one level below a domain folder, as test tasks ignore no deeper benchmark path
+- Files take `bench_<library>_<module>.py`, and functions `test_<subject>_<operation>`
+- Parameter ids take `<axis>=<value>` (`owners=10000`), and both builds of a comparison match cases by pytest node id
+
+## [03]-[CASES]
+
+Passes of `rasm.testing.bench` run outside timed rounds, and cases merge their results into `benchmark.extra_info`, where finite numbers become counts:
+
+| [INDEX] | [PASS]      | [METRICS]                                              | [HOSTS]     |
+| :-----: | :---------- | :----------------------------------------------------- | :---------- |
+|  [01]   | `counted`   | `instructions`, `cycles`                               | Darwin      |
+|  [02]   | `traced`    | `peak_bytes`, `gen0_collections` to `gen2_collections` | All         |
+|  [03]   | `allocated` | `alloc_count`                                          | Not Windows |
+|  [04]   | `written`   | `written_bytes`                                        | Not Windows |
+|  [05]   | `waited`    | `resident_peak_bytes` of a child process               | Not Windows |
+
+- `digest` in `extra_info` takes `digest_bytes` of the checked result
+- `leaked_objects`, `live_bytes`, and `retain_release_delta` tolerate no growth
+- `traced` misses native buffers, which the subject's `test` suite bounds
+- Memory budgets (`limit_memory`, `limit_leaks`, `memory_footprint_budget`) sit in the subject's cached `test` suite
+- `rasm.testing.bench` loads `pytest-memray` off Windows, and `fixture_cache_filter` names each bounded cache a leak budget ignores
+
+## [04]-[RUNS]
+
+`@rasm/nx-python` infers `bench` for members holding `bench_*.py`, and `@rasm/nx-blender` for `suites` rows. Merge-base checkouts install their own uv environments, and Blender checkouts pack their own archive:
+
+| [INDEX] | [CONFIGURATION] | [RUNS]                                                | [PROJECTS]           |
+| :-----: | :-------------- | :---------------------------------------------------- | :------------------- |
+|  [01]   | `gpu`           | Blender on the GPU backend of its OS, with Cycles log | Blender              |
+|  [02]   | `viewport`      | Windowed Blender                                      | Rows with `ui: true` |
+
+- Executor pins `PYTHONHASHSEED`, and `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, and `VECLIB_MAXIMUM_THREADS` at 1
+- Reports replace `<benchmarkPath>/<member>.suite.json`, or `suite.json` under the Blender suite's artifact folder
+- `rasm-blender-pytest` installs the packed extension and runs pytest inside Blender with `--python-use-system-env`, so the hash seed holds
+- Blender sessions add a `__session__` entry with resident, undo, and footprint memory, and refuse a round under 98% of its time on performance cores
+- Cases rendering through Cycles under `gpu` add `render_ns`, `render_sample_ns`, and `render_peak_bytes` of each measured render
+
+## [05]-[BREAKS]
+
+Each row names the production change that turns its cases red and the metric that change moves:
+- `bench_records_stores` `test_record_file_written`: `RecordFile.written` encoding twice, or syncing past the staged file (`written_bytes`)
+- `bench_records_stores` `test_record_file_read`: `RecordFile.read` decoding to builtins in place of its typed decoder (`wall_ns`, `alloc_count`)
+- `bench_records_stores` `test_content_hash`: `content_hash` re-encoding each mapping to order its keys (`wall_ns`, `instructions`)
+- `bench_records_stores` `test_content_hash_arrays`: `content_hash` widening a whole plane to `float64` in place of chunks (`peak_bytes`, `wall_ns`)
+- `bench_records_trees` `test_tree_diff`, `test_tree_merge`: `diff` or `merge` finding owners by scanning rows in place of the keyed index (`wall_ns`)
+- `bench_records_trees` `test_tree_transfer`, `test_tree_revert`: `transfer` or `revert` rebuilding unshared owners (`wall_ns`, `peak_bytes`)
+- `bench_records_trees` `test_reached`: `reached` testing visits against a sequence in place of a set, quadratic on the lattice (`wall_ns`)
+- `bench_typography_builds`: `constructed` importing the original or compiling features more than once per build (`wall_ns`, `peak_bytes`)
+- `bench_typography_measure`: `gap` measuring disjoint pairs past their box separation, or a restroke fit restarting per mark (`wall_ns`)
+- `bench_typography_paths`: `union`, `groups`, or `offset` running a boolean per glyph pair (`wall_ns`, `instructions`)
+- `bench_typography_plans`: plan rule or `Metrics.measured` reshaping a line in place of reading the cache (`wall_ns`, `instructions`)
+- `bench_typography_requirements`: requirement measuring outlines or pieces per glyph pair in place of once per glyph (`wall_ns`)
+- `bench_typography_runs`: warm `Binary` building its HarfBuzz font, shape plan, or outline cache again (`wall_ns`, `alloc_count`)
+- `bench_cli_invocations` `test_invoked`: dispatch opening telemetry or reading settings again inside a held scope (`wall_ns`)
+- `bench_cli_invocations` `test_invoked_cold`: `--version` importing telemetry, settings, or arrays at start (`wall_ns`, `resident_peak_bytes`)
+- `bench_telemetry_entries` `test_logger_disabled`: disabled entry merging context or formatting before its level check (`wall_ns`)
+- `bench_telemetry_entries` `test_handler_formatted`, `test_relayed`: per-key redaction walks, or relay decoding before splitting (`wall_ns`)
+
+### [05.1]-[BLENDER]
+
+The library suite measures operations that can run outside Blender. Each package owns its cases under `libraries/`. Fixture setup, reference calculations and output inspection stay outside the timed operation.
+
+| [MODULE] | [REGRESSION THE CASE EXPOSES] |
+| :------- | :---------------------------- |
+| `bench_lighting_solar` | Annual sun paths compute individual samples repeatedly or mishandle leap years |
+| `bench_rasters_apertures` | A clipped pixel forces the entire diffraction pupil to refine its area estimate |
+| `bench_rasters_calibration` | Sampling a perspective color chart scans the full plate for every patch |
+| `bench_rasters_comparison` | A review applies the display transform again for each difference metric |
+| `bench_rasters_documents` | Layered TIFF and linear DNG delivery make redundant copies during encoding |
+| `bench_rasters_film` | Film transforms evaluate each lattice point separately |
+| `bench_rasters_images` | ZIP EXR delivery or a warm read converts the frame more than once |
+| `bench_rasters_luts` | Splitting a grade into a transform and a cube processes each sample separately |
+| `bench_rasters_metering` | Exposure and before-and-after histograms rescan a plate for individual channels or bins |
+| `bench_rasters_multilayer` | Reading selected passes decodes unused parts, or a fingerprint processes individual pixels in Python |
+| `bench_rasters_panoramas` | A perspective view constructs a new rotation at each sample |
+| `bench_rasters_temporal` | Reconstructing a frame copies both neighbors before motion compensation |
+| `bench_render_jobs_queue` | Polling a live queue revisits each job for every frame in its forecast |
+
+The installed suites use Blender data and the host graphics context. The viewport cases time draw submission. Framebuffer readback runs after the draw.
+
+| [MODULE] | [OPERATION] |
+| :------- | :---------- |
+| `bench_extension_images` | Read a 4K floating-point image into a fresh array |
+| `bench_extension_routing` | Split one view layer into separate EXR files while retaining the other layers’ nodes |
+| `bench_extension_canvas` | Redraw a vectorscope in a live viewport |
+| `bench_darkroom_stacks` | Remove a middle grade from a populated compositor stack |
+| `bench_darkroom_previews` | Reopen a look browser with a partially populated preview cache |
+| `bench_darkroom_loupe` | Move the image loupe between two regions of the plate |

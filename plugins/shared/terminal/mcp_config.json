@@ -1,0 +1,1 @@
+{ "mcpServers": { "atuin": { "command": "atuin", "args": ["mcp"] } } }

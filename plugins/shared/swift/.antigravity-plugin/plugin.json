@@ -1,0 +1,9 @@
+{
+    "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+    "name": "swift",
+    "displayName": "Swift",
+    "version": "0.1.0",
+    "description": "Swift value types, ownership, typed throws, structured concurrency, package and Xcode builds, deterministic Swift Testing, and debugging",
+    "author": { "name": "Bardia Samiee" },
+    "keywords": ["swift", "swiftpm", "xcode", "concurrency", "testing", "debugging", "macos"]
+}
