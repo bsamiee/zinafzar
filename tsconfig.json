@@ -1,5 +1,0 @@
-{
-    "extends": "./.config/tsconfig.base.json",
-    "compilerOptions": { "allowArbitraryExtensions": true, "lib": ["esnext", "webworker"], "types": ["node"] },
-    "exclude": ["**/dist", ".artifacts", ".cache"]
-}
