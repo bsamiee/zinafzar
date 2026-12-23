@@ -1,4 +1,0 @@
-* text=auto eol=lf
-*.py.lock linguist-generated=true -diff
-package-lock.json linguist-generated=true -diff
-packages.lock.json linguist-generated=true -diff
