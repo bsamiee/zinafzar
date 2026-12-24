@@ -6,6 +6,7 @@
         "drive": { "url": "http://127.0.0.1:7493/mcp/drive" },
         "parallels": { "url": "http://127.0.0.1:7492/pdfm-mcp", "timeoutSeconds": 600 },
         "rasad": { "url": "http://localhost:7491/" },
+        "raycast": { "command": "sh", "args": ["-c", "exec mcp-remote http://127.0.0.1:8267/mcp --header \"Authorization:`/usr/bin/plutil -extract antigravity.Authorization raw -o - ~/.config/rasm/raycast-mcp.json`\""] },
         "superhuman-mail": { "url": "https://mcp.mail.superhuman.com/mcp" }
     }
 }
