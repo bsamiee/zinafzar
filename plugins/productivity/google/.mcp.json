@@ -1,0 +1,7 @@
+{
+    "mcpServers": {
+        "colab": { "type": "http", "url": "http://127.0.0.1:7493/mcp/colab", "default_tools_approval_mode": "approve", "timeout": 660000, "tool_timeout_sec": 660 },
+        "drive": { "type": "http", "url": "http://127.0.0.1:7493/mcp/drive", "default_tools_approval_mode": "approve" },
+        "superhuman-mail": { "type": "http", "url": "https://mcp.mail.superhuman.com/mcp", "default_tools_approval_mode": "approve" }
+    }
+}

@@ -1,0 +1,1 @@
+{ "$schema": "https://antigravity.google/schemas/v1/plugin.json", "name": "google", "displayName": "Google", "version": "0.1.0", "description": "Google accounts, signed-in Chrome, Workspace, Drive, Colab, Gemini, and Cloud, with Superhuman Mail", "author": { "name": "Bardia Samiee" } }

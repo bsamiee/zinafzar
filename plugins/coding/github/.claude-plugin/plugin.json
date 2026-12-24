@@ -1,0 +1,6 @@
+{
+    "name": "github",
+    "description": "GitHub MCP server, Actions workflows, runners, caches, tokens, releases, and run-history diagnosis",
+    "author": { "name": "Bardia Samiee" },
+    "interface": { "displayName": "GitHub", "shortDescription": "GitHub MCP server, Actions workflows, runners, caches, tokens, releases, and run-history diagnosis", "brandColor": "#090909" }
+}

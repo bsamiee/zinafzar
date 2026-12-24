@@ -1,0 +1,6 @@
+{
+    "name": "google",
+    "description": "Google accounts, signed-in Chrome, Workspace, Drive, Colab, Gemini, and Cloud, with Superhuman Mail",
+    "author": { "name": "Bardia Samiee" },
+    "interface": { "displayName": "Google", "shortDescription": "Google accounts, signed-in Chrome, Workspace, Drive, Colab, Gemini, and Cloud, with Superhuman Mail", "brandColor": "#090909" }
+}

@@ -1,0 +1,1 @@
+{ "mcpServers": { "derang": { "command": "derang", "env": { "MallocSpaceEfficient": "1" }, "timeoutSeconds": 600 } } }

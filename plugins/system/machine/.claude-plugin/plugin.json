@@ -1,0 +1,6 @@
+{
+    "name": "machine",
+    "description": "Networks, storage, processes, the paired iPhone, Mac applications through Rasad, Raycast, Parallels Desktop, and AWS",
+    "author": { "name": "Bardia Samiee" },
+    "interface": { "displayName": "Machine", "shortDescription": "Networks, storage, processes, the paired iPhone, Mac applications through Rasad, Raycast, Parallels Desktop, and AWS", "brandColor": "#090909" }
+}

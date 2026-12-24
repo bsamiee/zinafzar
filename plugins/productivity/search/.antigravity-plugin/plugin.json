@@ -1,0 +1,1 @@
+{ "$schema": "https://antigravity.google/schemas/v1/plugin.json", "name": "search", "displayName": "Search", "version": "0.1.0", "description": "Dependency, repository, and web research, agent vendor docs, Awwwards, Are.na, Raindrop.io, and NotebookLM", "author": { "name": "Bardia Samiee" } }

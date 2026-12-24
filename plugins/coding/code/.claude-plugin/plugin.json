@@ -1,0 +1,6 @@
+{
+    "name": "code",
+    "description": "Rebuilding, reduction, testing, benchmarking, runtime debugging, ast-grep search, host inspection, and Ghidra analysis for any language",
+    "author": { "name": "Bardia Samiee" },
+    "interface": { "displayName": "Code", "shortDescription": "Rebuilding, reduction, testing, benchmarking, runtime debugging, ast-grep search, host inspection, and Ghidra analysis for any language", "brandColor": "#090909" }
+}

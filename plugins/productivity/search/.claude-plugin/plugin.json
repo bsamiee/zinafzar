@@ -1,0 +1,6 @@
+{
+    "name": "search",
+    "description": "Dependency, repository, and web research, agent vendor docs, Awwwards, Are.na, Raindrop.io, and NotebookLM",
+    "author": { "name": "Bardia Samiee" },
+    "interface": { "displayName": "Search", "shortDescription": "Dependency, repository, and web research, agent vendor docs, Awwwards, Are.na, Raindrop.io, and NotebookLM", "brandColor": "#090909" }
+}
