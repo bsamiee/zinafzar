@@ -7,6 +7,7 @@
         { "name": "cpp", "source": "./plugins/cpp" },
         { "name": "design", "source": "./plugins/design" },
         { "name": "dotnet", "source": "./plugins/dotnet" },
+        { "name": "dreamweave", "source": "./plugins/dreamweave" },
         { "name": "github", "source": "./plugins/github" },
         { "name": "media", "source": "./plugins/media" },
         { "name": "msbuild", "source": "./plugins/msbuild" },
