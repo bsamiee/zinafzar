@@ -3,7 +3,7 @@ name: debugging
 description: "Use when C, C++, or Objective-C fails at runtime or needs crash symbolication, including wrong values, std::expected errors, exceptions, traps, lifetime errors, hangs, data races, leaks, and failures confined to optimized builds"
 ---
 
-# [CPP_DEBUGGING]
+# [DEBUGGING]
 
 Use `code:debugging` for debugger sessions.
 

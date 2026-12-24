@@ -3,7 +3,7 @@ name: nodes
 description: "Use when writing or reviewing Python over a Blender node tree, covering tree structure and reconciliation"
 ---
 
-# [BLENDER_NODES]
+# [NODES]
 
 Covers functional, expression-oriented `bpy` code over node trees.
 

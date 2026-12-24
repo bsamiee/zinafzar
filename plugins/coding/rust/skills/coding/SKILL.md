@@ -3,7 +3,7 @@ name: coding
 description: "Use when writing or reviewing Rust, covering functional design with algebraic types, results, traits, and async effects"
 ---
 
-# [RUST_CODING]
+# [CODING]
 
 Code is functional and expression-oriented, and calls each dependency at the full depth of its API as part of the language:
 - Use `rust:build` for manifests, lint levels, and profiles

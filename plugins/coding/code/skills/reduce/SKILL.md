@@ -5,7 +5,7 @@ argument-hint: "<target> [<concern>]"
 arguments: [target, concern]
 ---
 
-# [CODE_REDUCE]
+# [REDUCE]
 
 Reduction rebuilds logic until each fact and operation sits once, at the source stating it: language, standard library, host, package, or upstream declaration. Models hold valid states alone: construction excludes invalid ones, no guard rechecks them, and boundaries validate foreign input once. Domain logic is pure and expression-oriented, dependent steps bind and independent steps combine, one parameterized form replaces families differing by one value, values derive from variables already holding them, and logic walks its input once with keyed lookups.
 

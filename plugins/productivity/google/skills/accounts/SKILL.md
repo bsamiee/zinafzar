@@ -3,7 +3,7 @@ name: accounts
 description: "Use when choosing a Google account, working in signed-in Chrome or Workspace, running Colab jobs, or calling Gemini, Drive, NotebookLM and Google Cloud"
 ---
 
-# [GOOGLE_ACCOUNTS]
+# [ACCOUNTS]
 
 Choose the account that owns the content or the one the owner names. Keep that identity through the job, including retries and downloads.
 

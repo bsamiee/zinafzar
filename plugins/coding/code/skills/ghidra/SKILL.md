@@ -3,7 +3,7 @@ name: ghidra
 description: "Use when reading, annotating, or emulating a binary through Ghidra, covering headless scripts and the Serve process"
 ---
 
-# [CODE_GHIDRA]
+# [GHIDRA]
 
 `analyzeHeadless` imports each binary once into one Ghidra project under `$GHIDRA_PROJECT_DIR` named after the binary's file name, with its architecture slices and earlier releases as programs named after their files. Every question on one binary runs bundle scripts on that project's saved programs.
 

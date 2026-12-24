@@ -3,7 +3,7 @@ name: coding
 description: "Use when writing or reviewing Swift source, covering expression-oriented APIs, algebraic types, collections, typed errors, ownership, concurrency, effects, interoperability, and performance"
 ---
 
-# [SWIFT_CODING]
+# [CODING]
 
 Functional, expression-oriented Swift with algebraic value types, typed failures, and effects behind one shell. Use domain primitives from these modules before writing custom code.
 

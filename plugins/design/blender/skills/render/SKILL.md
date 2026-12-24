@@ -3,7 +3,7 @@ name: render
 description: "Use when writing or reviewing Python that sets Blender render, compositor, or sequencer state or defines a render engine, covering the output pipeline"
 ---
 
-# [BLENDER_RENDER]
+# [RENDER]
 
 Covers `bpy` code over render settings, color management, view layers, compositor effects, renders and their files, bakes, images, strips, and render engines.
 

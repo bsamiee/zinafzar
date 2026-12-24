@@ -3,7 +3,7 @@ name: history
 description: "Use before answering what earlier shell work ran, printed, or failed, after a compaction, and before rerunning a slow command, covering atuin shell history and output"
 ---
 
-# [TERMINAL_HISTORY]
+# [HISTORY]
 
 History holds each owner and agent shell command with exit code, working directory, and duration, and output capture stores owner terminal output by command id.
 

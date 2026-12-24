@@ -4,7 +4,7 @@ description: "Use when measuring, freeing, or moving data on the Mac, cloud driv
 argument-hint: "[analyze|clean] [targets] [threshold]"
 ---
 
-# [MACHINE_STORAGE]
+# [STORAGE]
 
 Arguments `$ARGUMENTS` name a mode, targets, and a threshold in any order, each told by its form, and the request supplies values they lack:
 - Mode: `analyze` measures and proposes, `clean` also frees, `analyze` when absent

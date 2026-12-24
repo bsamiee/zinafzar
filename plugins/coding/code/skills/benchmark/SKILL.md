@@ -3,7 +3,7 @@ name: benchmark
 description: "Use when writing, reviewing, or rebuilding benchmarks or proving code faster, slower, or heavier in any language, covering workloads, checks, noise, comparison, and harnesses"
 ---
 
-# [CODE_BENCHMARK]
+# [BENCHMARK]
 
 Benchmarks are decisions prepared in advance: each names an edit that turns it red and what somebody does then. Runners print a number for any code handed to them, and a number no decision reads costs machine time, reader time, and trust in every other result.
 

@@ -3,7 +3,7 @@ name: prose
 description: "Use when writing, rewriting, or reviewing any project text, names and comments included, covering automatic checks and fixes of Markdown and source comments"
 ---
 
-# [WRITING_PROSE]
+# [PROSE]
 
 Applies to project text, including Markdown, comments, messages, identifiers, and file names. Corrections remove whole problem categories through deletion before replacement. Rewrites preserve facts and stated uncertainty without adding unstated causes or frequencies. Rewrites reduce words and bytes unless a fact is wrong or missing.
 

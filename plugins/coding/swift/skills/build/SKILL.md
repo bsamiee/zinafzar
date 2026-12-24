@@ -3,7 +3,7 @@ name: build
 description: "Use when configuring, building, or packaging Swift packages and Xcode projects, covering toolchain selection, Package.swift settings, compiler features and warning groups, xcconfig layering, workspaces and schemes, build caches and traces, build tool plugins, Metal shader builds, and archive, export, and notarization"
 ---
 
-# [SWIFT_BUILD]
+# [BUILD]
 
 Swift packages and Xcode workspaces for macOS 27, built by `xcodebuild` or `swift build`. Use `swift:testing` for test plans, selection, and runs, `swift:debugging` for sanitizer and optimizer builds, `cpp:build` for CMake and C-family packages, and `cpp:metal` for shader code.
 

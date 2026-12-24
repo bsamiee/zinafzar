@@ -4,7 +4,7 @@ description: "Use when machines run slow, hot, or short of memory, or work leave
 argument-hint: "[reap|analyze] [targets] [classes]"
 ---
 
-# [MACHINE_PROCESSES]
+# [PROCESSES]
 
 Arguments `$ARGUMENTS` name a mode (`reap` by default, or `analyze`), targets, and classes in any order, each told by its form:
 - Mode `analyze` reads and changes nothing, and a request to show, list, or explain takes it whatever else the request names

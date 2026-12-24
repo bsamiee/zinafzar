@@ -3,7 +3,7 @@ name: host
 description: "Use when driving Blender or reading bpy members from the installed build, covering host control and installed-extension workflows"
 ---
 
-# [BLENDER_HOST]
+# [HOST]
 
 Covers MCP-driven GUI sessions, background runs, extension installs, logs, and evaluation runs of the `blender` executable on `PATH`, with workflows installed extensions serve. Use `blender:coding` for code a session or run executes.
 

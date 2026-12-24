@@ -3,7 +3,7 @@ name: host
 description: "Use when driving a Rhino document, .3dm file, Grasshopper 2 canvas or Rhino.Compute request, or writing against RhinoCommon, Grasshopper 2, or the C++ SDK"
 ---
 
-# [RHINO_HOST]
+# [HOST]
 
 Use `rhino-mcp-platform` for Rhino documents and Grasshopper 2 canvases. Use Rhino.Compute for HTTP geometry calls. Leave applications in the background.
 

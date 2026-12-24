@@ -3,7 +3,7 @@ name: document
 description: "Use when writing or reviewing Python docstrings or fixing ruff D or DOC findings, covering scope and Google-style syntax"
 ---
 
-# [PYTHON_DOCUMENT]
+# [DOCUMENT]
 
 Ruff settings in `pyproject.toml` fire every `D` rule the convention keeps and, under `preview`, `D420`, `D421`, and every `DOC` rule:
 

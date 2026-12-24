@@ -3,7 +3,7 @@ name: testing
 description: "Use when writing, fixing, strengthening, pruning, or grading Rust tests, covering assertions, flaky tests, tables, generated inputs, snapshots, doubles, counted work, suites, and mutation runs"
 ---
 
-# [RUST_TESTING]
+# [TESTING]
 
 Covers Rust tests that `cargo nextest` runs, `cargo insta` checks, and `cargo mutants` grades:
 - Use `code:test` for test design

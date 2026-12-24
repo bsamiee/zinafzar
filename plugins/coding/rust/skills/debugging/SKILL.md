@@ -3,7 +3,7 @@ name: debugging
 description: "Use when Rust programs, tests, or proc macros misbehave or fail to compile, covering debug info, panics, values, breakpoints, async tasks, undefined behavior, and optimized builds"
 ---
 
-# [RUST_DEBUGGING]
+# [DEBUGGING]
 
 Rust programs, test binaries, and code rustc loads stop under CodeLLDB.
 

@@ -3,7 +3,7 @@ name: debugging
 description: "Use when Python or native code inside Blender gives a wrong value, raises, hangs, crashes, runs slow, or never stops at a breakpoint, covering debug endpoints, stops by code kind, extension reloads, stack dumps, crash reports, native frames, and GPU captures"
 ---
 
-# [BLENDER_DEBUGGING]
+# [DEBUGGING]
 
 Covers code Blender runs on macOS, in a GUI or a background run. Use `code:debugging` for the method, session answers, and the report. Use `python:debugging` for debugpy and interpreter behavior outside a host. Use `blender:host` for launching, driving, and quitting Blender and its logs. Use `blender:extensions` for extension builds, installs, and lifecycle.
 

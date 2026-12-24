@@ -3,7 +3,7 @@ name: test
 description: "Use when writing, fixing, reviewing, or rebuilding tests and their infrastructure or choosing what to test next, covering oracles, cases, doubles, fixtures, suite layout, and fault injection"
 ---
 
-# [CODE_TEST]
+# [TEST]
 
 Tests are detectors: each answers whether one behavior is correct, turns red when it is wrong, and stays green when it is right, whatever happens to code structure. Reading an implementation and asserting what it does is the cheapest way to a passing test, and that test agrees with every fault in code it was copied from. Work starts at a behavior's source of truth, chooses what decides pass or fail before test code exists, and ends when each test was seen red for a named reason.
 

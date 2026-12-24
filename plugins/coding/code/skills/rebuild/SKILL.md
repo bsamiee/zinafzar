@@ -3,7 +3,7 @@ name: rebuild
 description: "Use when building, rebuilding, or restructuring files of code or configuration in any language, covering reading, owner derivation, removal, logic shape, and commits"
 ---
 
-# [CODE_REBUILD]
+# [REBUILD]
 
 Rebuilds replace a file's approach, never its spelling: a job the goal does not need goes, each remaining job written by hand moves to the member performing it, each declaration stating no fact of its own goes, each remaining member states each decision once at one level, and every consumer follows in one change. Code, configuration, build, rule, and checker files take the same steps.
 

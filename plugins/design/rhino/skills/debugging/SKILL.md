@@ -3,7 +3,7 @@ name: debugging
 description: "Use when code running inside Rhino on macOS misbehaves and its cause is unproven (wrong value, hang, crash, breakpoint that never stops, refused attach), covering plug-in and Grasshopper 2 attaches, C# and Python 3 scripts, native stops, Rhino-hosted tests, triggers, logs, and re-signing"
 ---
 
-# [RHINO_DEBUGGING]
+# [DEBUGGING]
 
 Covers code Rhino 9 for Mac runs: compiled plug-ins and Grasshopper 2 components on Rhino's bundled .NET, RhinoCode C# and Python 3 scripts, native libraries a plug-in loads, and tests booting Rhino on its .NET host. Use `code:debugging` for the method and session answers, `dotnet:debugging` for DNCDbg readings, `python:debugging` for debugpy, `rhino:host` for launching, quitting, and driving Rhino, and `rhino:testing` for the test host.
 

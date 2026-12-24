@@ -4,7 +4,7 @@ description: "Use when a task needs facts, pages, or whole documentation section
 argument-hint: "[question or URL]"
 ---
 
-# [SEARCH_WEB]
+# [WEB]
 
 Open every question with one round of `scripts/search.sh`, read pages it saved, and take a later section for what the round left open. Commands run from this skill's folder, and `<dir>` is a folder git ignores.
 

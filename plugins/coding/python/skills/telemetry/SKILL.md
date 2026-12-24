@@ -3,7 +3,7 @@ name: telemetry
 description: "Use when writing or reviewing Python that logs, traces, or measures, covering structlog and OpenTelemetry from setup to correlation"
 ---
 
-# [PYTHON_TELEMETRY]
+# [TELEMETRY]
 
 ## [01]-[COMPOSITION_ROOT]
 

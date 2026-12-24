@@ -3,7 +3,7 @@ name: coding
 description: "Use when writing or reviewing TypeScript, covering Effect, Schema, algebraic data types, expression control flow, and module boundaries"
 ---
 
-# [TYPESCRIPT_CODING]
+# [CODING]
 
 Functional, expression-oriented TypeScript over `effect`, from domain model to module boundary.
 

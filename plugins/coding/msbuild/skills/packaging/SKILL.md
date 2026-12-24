@@ -3,7 +3,7 @@ name: packaging
 description: "Use when changing NuGet configuration, package references, or a .slnx, covering package management and NU codes"
 ---
 
-# [MSBUILD_PACKAGING]
+# [PACKAGING]
 
 Package and project files of a repository, from project set to CI build properties.
 

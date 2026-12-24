@@ -3,7 +3,7 @@ name: coding
 description: "Use when writing or reviewing C++, covering algebraic types, function objects, range pipelines, std::expected outcomes, and boundary design"
 ---
 
-# [CPP_CODING]
+# [CODING]
 
 Keep domain logic pure. Express state transitions as values and perform effects at the boundary.
 

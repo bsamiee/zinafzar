@@ -4,7 +4,7 @@ description: "Use when a task needs facts about a dependency, SDK, or repository
 argument-hint: "[question, package, or repository]"
 ---
 
-# [SEARCH_CODE]
+# [CODE]
 
 Open every library question with `scripts/library.sh`, settle each signature on installed files, and take a later section for what stays open. Commands run from this skill's folder unless a comment names another, and `<dir>` is a folder git ignores.
 

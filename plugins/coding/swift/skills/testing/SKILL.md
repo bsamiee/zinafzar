@@ -3,7 +3,7 @@ name: testing
 description: "Use when writing, running, fixing, or reviewing Swift tests, covering suites, expectations, concurrency, doubles, generated inputs, snapshots, Metal, app hosts, and failure output"
 ---
 
-# [SWIFT_TESTING]
+# [TESTING]
 
 Tests under Swift Testing, run by `swift test` or `xcodebuild`. Stated behavior holds in Swift 6 language mode with every upcoming feature, strict memory safety, and warnings as errors:
 - Use `code:test` for test design

@@ -4,7 +4,7 @@ description: "Use when diagnosing a .NET build that fails, runs slow, or repeats
 argument-hint: "[binlog or request]"
 ---
 
-# [MSBUILD_DIAGNOSTICS]
+# [DIAGNOSTICS]
 
 Builds are diagnosed through the SDK's own reads: a binary log replayed as text, evaluated values as JSON, and BuildCheck reports.
 

@@ -3,7 +3,7 @@ name: testing
 description: "Use when writing, running, or debugging tests of code that calls RhinoCommon or Grasshopper 2, covering in-process hosts, macOS setup, CI, and test design"
 ---
 
-# [RHINO_TESTING]
+# [TESTING]
 
 Tests that call native Rhino through RhinoCommon need an installed, licensed Rhino. `Point3d` addition runs in managed code, while `Vector3d.Unitize` and `Point4d` equality call native code.
 

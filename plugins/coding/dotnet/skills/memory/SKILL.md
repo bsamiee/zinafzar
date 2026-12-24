@@ -3,7 +3,7 @@ name: memory
 description: "Use when writing or reviewing C# over spans, memory, or pooled buffers, covering ownership, views, kernels, lanes, parallel passes, and binary formats"
 ---
 
-# [DOTNET_MEMORY]
+# [MEMORY]
 
 Covers C# passes over spans and pooled buffers. `CommunityToolkit.HighPerformance` supplies 2D views, pooled owners, bit fields, and `ParallelHelper`, `System.Numerics.Tensors` supplies `TensorPrimitives`, and `System.IO.Hashing` supplies `XxHash128`.
 

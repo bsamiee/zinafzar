@@ -4,7 +4,7 @@ description: "Use when writing, reviewing, measuring, or debugging GitHub Action
 argument-hint: "[analyze|diagnose|change] [workflow files] [run id or URL]"
 ---
 
-# [GITHUB_ACTIONS]
+# [ACTIONS]
 
 Arguments `$ARGUMENTS` name a mode (`analyze` by default, `diagnose`, or `change`), workflow or action files, and a run in any order, each told by its form, and the request supplies values they lack:
 - Mode: `analyze` measures and grades, `diagnose` explains one run, `change` writes or rebuilds, and a run alone selects `diagnose`

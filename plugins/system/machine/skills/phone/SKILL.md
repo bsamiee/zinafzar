@@ -3,7 +3,7 @@ name: phone
 description: "Use when work reads or drives the owner's paired iPhone from this Mac (screenshots, taps, typing, apps, URLs, pasteboard, settings, location, logs, files, metrics), covering devicectl, pymobiledevice3 taps and typing that take no Mac focus, Device Hub's mirror read through Rasad, lock and owner steps, and Xcode's simulator-only DeviceInteraction tools"
 ---
 
-# [MACHINE_PHONE]
+# [PHONE]
 
 Mac reads the phone over CoreDevice on the same Wi-Fi or a cable, with nothing installed on the phone. `devicectl` runs every job it has a command for, `pymobiledevice3` adds taps, typing, element captions, Media files, live logs, and metrics, and Rasad reads the phone's live mirror in Xcode's Device Hub with that window behind. Jobs need phone settings Developer Mode, Developer > Enable UI Automation, and Safari > Advanced > Web Inspector and Remote Automation on.
 

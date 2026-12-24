@@ -3,7 +3,7 @@ name: ast-grep
 description: "Use when outlining, searching, or rewriting code with ast-grep or writing a rule, covering matching and rule configuration"
 ---
 
-# [CODE_AST_GREP]
+# [AST_GREP]
 
 Search rules stay inline, durable rules sit under `ruleDirs`. Cases of a rule's fix sit under a `testConfigs` folder, and the repository scan checks each rule over real code.
 

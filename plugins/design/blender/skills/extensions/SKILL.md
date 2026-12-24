@@ -3,7 +3,7 @@ name: extensions
 description: "Use when writing or reviewing a Blender extension's registration, preferences, or manifest, covering lifecycle and packaging"
 ---
 
-# [BLENDER_EXTENSIONS]
+# [EXTENSIONS]
 
 Covers what an extension acquires and releases across its lifecycle, and what its package holds.
 

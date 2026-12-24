@@ -3,7 +3,7 @@ name: msgspec
 description: "Use when declaring msgspec records or codecs, covering struct options, constraints, validation, hooks, and conversion"
 ---
 
-# [PYTHON_MSGSPEC]
+# [MSGSPEC]
 
 ## [01]-[STRUCT_OPTIONS]
 

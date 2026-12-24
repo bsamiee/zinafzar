@@ -3,7 +3,7 @@ name: thinktecture
 description: "Use when declaring a Thinktecture type or fixing a TTRESG diagnostic, covering generated API and framework integration"
 ---
 
-# [DOTNET_THINKTECTURE]
+# [THINKTECTURE]
 
 Covers declaring types `Thinktecture.Runtime.Extensions` generates (value objects, smart enums, ad hoc and regular unions), from generated API to framework integration packages.
 

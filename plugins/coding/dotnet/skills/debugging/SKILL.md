@@ -3,7 +3,7 @@ name: debugging
 description: "Use when C# or another CoreCLR program misbehaves at runtime and its cause is unproven (wrong value, failing test, exception, hang, crash, breakpoint that never stops), covering DNCDbg launches and attaches, held starts, test runners, PDB documents, exception stops, expressions, live process reads, and dumps"
 ---
 
-# [DOTNET_DEBUGGING]
+# [DEBUGGING]
 
 Covers C# and every CoreCLR program, test assembly, and component a test loads, debugged under DNCDbg. Use `code:debugging` for the method, session answers, and macOS crash reports. Use `msbuild:diagnostics` for a failing build.
 

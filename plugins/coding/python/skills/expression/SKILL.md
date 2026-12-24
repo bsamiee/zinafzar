@@ -3,7 +3,7 @@ name: expression
 description: "Use when calling an expression member, covering cases, results, options, unions, persistent collections, composition, effects, and codec boundaries"
 ---
 
-# [PYTHON_EXPRESSION]
+# [EXPRESSION]
 
 `Some`, `Nothing`, `NOTHING`, `Option`, `Ok`, `Error`, `Result`, `option`, `result`, `case`, `tag`, `TaggedUnion`, `effect`, `pipe`, `compose`, `pipeable`, `identity`, and `apipe` import from `expression`, `Block`, `Map`, and `Seq` from `expression.collections`, and `catch`, `pipeline`, `sequence`, and `traverse` from `expression.extra.result`.
 

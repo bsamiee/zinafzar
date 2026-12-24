@@ -3,7 +3,7 @@ name: debugging
 description: "Use when code inside an Adobe application misbehaves at runtime and its cause is unproven (wrong value in a UXP plugin or script, breakpoint that never binds, ExtendScript or Acrobat failure, host hang or crash), covering UXP Developer Tools sessions, reloads, ExtendScript stops, Acrobat failure lines, host logs, and crash reports"
 ---
 
-# [ADOBE_DEBUGGING]
+# [DEBUGGING]
 
 Runtime diagnosis for UXP plugins and scripts, ExtendScript, and Acrobat JavaScript inside Adobe applications on macOS.
 

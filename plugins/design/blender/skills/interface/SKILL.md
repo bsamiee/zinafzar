@@ -3,7 +3,7 @@ name: interface
 description: "Use when writing or reviewing Python that builds Blender's interface or draws in editors, covering interface elements and redraw"
 ---
 
-# [BLENDER_INTERFACE]
+# [INTERFACE]
 
 Build native controls and draw within Blender editors.
 

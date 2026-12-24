@@ -3,7 +3,7 @@ name: coding
 description: "Use when writing or reviewing Python, covering functional design with result and record types"
 ---
 
-# [PYTHON_CODING]
+# [CODING]
 
 Build values with expressions and put effects at their owning boundary. Use current Python features supported by the minimum interpreter in the package's `requires-python` or its uv workspace root's declaration. Embedded packages also run on their host's interpreter.
 

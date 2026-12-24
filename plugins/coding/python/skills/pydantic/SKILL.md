@@ -3,7 +3,7 @@ name: pydantic
 description: "Use when writing or reviewing pydantic models, adapters, validators, serializers, or settings, covering validation and schemas at untrusted boundaries"
 ---
 
-# [PYTHON_PYDANTIC]
+# [PYDANTIC]
 
 [REFERENCES]:
 - [01]-[SETTINGS](references/settings.md): Settings sources, precedence, environment and dotenv parsing, secrets, lifetime, and custom sources

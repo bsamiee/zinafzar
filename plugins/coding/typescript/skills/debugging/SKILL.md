@@ -3,7 +3,7 @@ name: debugging
 description: "Use when JavaScript or TypeScript misbehaves at runtime or type checking slows down, covering Node probe mode, js-debug launch and attach, ECMA-426 source maps, Effect fibers and DevTools, process timeouts and profiles, Vitest and Playwright diagnostics, browser attach, and native tsc profiling"
 ---
 
-# [TYPESCRIPT_DEBUGGING]
+# [DEBUGGING]
 
 JavaScript and TypeScript sessions from a first probe to a compiler profile. Use `code:debugging` for general session control and `typescript:testing` for suite design.
 

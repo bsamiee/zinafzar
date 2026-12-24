@@ -3,7 +3,7 @@ name: ui
 description: "Use when drawing or hosting .NET UI, covering interaction, layout, rendering, shaped text, and native control integration"
 ---
 
-# [DOTNET_UI]
+# [UI]
 
 [REFERENCES]:
 - [01]-[SKIA](references/skia.md): SkiaSharp drawing, resource ownership, and GPU presentation

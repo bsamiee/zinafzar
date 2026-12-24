@@ -3,7 +3,7 @@ name: notebooklm
 description: "Use when working with Gemini Notebook or NotebookLM accounts, sources, grounded chat, research, Studio artifacts and sharing through Google's hosted MCP server or the notebooklm CLI"
 ---
 
-# [SEARCH_NOTEBOOKLM]
+# [NOTEBOOKLM]
 
 Start on Google's `notebook` MCP server. Use the account that owns the notebook or the collaborator the owner chose. Keep its name with every notebook, source and task ID.
 

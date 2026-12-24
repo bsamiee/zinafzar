@@ -3,7 +3,7 @@ name: antipatterns
 description: "Use when changing or reviewing an MSBuild file, covering smells and their fixes"
 ---
 
-# [MSBUILD_ANTIPATTERNS]
+# [ANTIPATTERNS]
 
 Review catalog for project and build files, each entry names smell, failure, rule, and a `BAD` form beside its `GOOD` form:
 - `OK` marks a form to leave

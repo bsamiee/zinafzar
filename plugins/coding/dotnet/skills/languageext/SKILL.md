@@ -3,7 +3,7 @@ name: languageext
 description: "Use when calling a LanguageExt member"
 ---
 
-# [DOTNET_LANGUAGEEXT]
+# [LANGUAGEEXT]
 
 Covers result composition, deferred effects, traits, and shared state.
 

@@ -3,7 +3,7 @@ name: inspect
 description: "Use when code for a vendor host (plug-in, extension, script, MCP client) needs a fact its documentation lacks or contradicts, covering evidence order across installed files, host state, binaries, and a running instance"
 ---
 
-# [CODE_INSPECT]
+# [INSPECT]
 
 Investigation of closed vendor software reads evidence in cost order and stops at the first tier that settles the question.
 

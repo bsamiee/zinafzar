@@ -3,7 +3,7 @@ name: transport
 description: Use when building HTTP APIs, HTTP clients and servers, RPC endpoints, sockets, datagrams, DNS/network utilities, or GraphQL clients with Effect.
 ---
 
-# [TYPESCRIPT_TRANSPORT]
+# [TRANSPORT]
 
 Network contracts, clients, and servers in Effect.
 

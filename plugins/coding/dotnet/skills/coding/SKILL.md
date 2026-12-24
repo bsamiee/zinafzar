@@ -3,7 +3,7 @@ name: coding
 description: "Use when writing or reviewing C#, covering functional design with result and effect types"
 ---
 
-# [DOTNET_CODING]
+# [CODING]
 
 Covers C# design from signature shape to host boundary over LanguageExt and Thinktecture types.
 

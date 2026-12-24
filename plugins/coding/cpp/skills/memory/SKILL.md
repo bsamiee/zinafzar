@@ -3,7 +3,7 @@ name: memory
 description: "Use when writing or reviewing memory-sensitive C++, covering data layout, containers, allocators, views, SIMD, parallel passes, and binary formats"
 ---
 
-# [CPP_MEMORY]
+# [MEMORY]
 
 [REFERENCES]:
 - [01]-[SIMD](references/simd.md): Multi-ISA Highway kernels, latency hiding, streaming stores, and pipelined prefetching

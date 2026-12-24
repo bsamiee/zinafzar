@@ -3,7 +3,7 @@ name: debugging
 description: "Use when a program misbehaves at runtime and its cause is unproven (crash, hang, wrong value, breakpoint that never stops), covering the method from stop to report, debugger sessions, breakpoints, stops, hang and crash evidence, and cleanup"
 ---
 
-# [CODE_DEBUGGING]
+# [DEBUGGING]
 
 Use the Tool plugin's `derang` MCP server to stop and inspect programs with runtime defects. Use macOS stack and crash reports when a program hangs or exits.
 

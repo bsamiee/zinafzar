@@ -3,7 +3,7 @@ name: coding
 description: "Use when writing or reviewing code that runs inside an Adobe application, covering UXP plugins, ExtendScript, Acrobat JavaScript, and host boundaries"
 ---
 
-# [ADOBE_CODING]
+# [CODING]
 
 Adobe applications run plugin and script source in UXP, ExtendScript, or Acrobat JavaScript.
 

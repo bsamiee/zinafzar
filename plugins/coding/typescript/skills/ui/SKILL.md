@@ -3,7 +3,7 @@ name: ui
 description: Use when building Model-View-Update interfaces with effect/ui, HTML SSR and hydration, effect/ui/kit components and CSS, effect/reactivity atoms, OpenTUI terminal interfaces, or @effect/ui-devtools.
 ---
 
-# [TYPESCRIPT_UI]
+# [UI]
 
 Browser, server, and terminal interfaces as pure functions of their state.
 

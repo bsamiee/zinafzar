@@ -4,7 +4,7 @@ description: "Use when a task reads or writes Are.na channels, blocks, users, or
 argument-hint: "[query or channel]"
 ---
 
-# [SEARCH_ARENA]
+# [ARENA]
 
 `arena` (`@aredotna/cli`) calls Are.na's v3 API with `ARENA_TOKEN` from the environment.
 

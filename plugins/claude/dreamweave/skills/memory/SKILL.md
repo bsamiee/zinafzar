@@ -3,7 +3,7 @@ name: memory
 description: "Use when saving, editing, or consolidating Claude Code auto-memory files, covering acceptance criteria, kinds, layers, links, names, descriptions, and the index"
 ---
 
-# [DREAMWEAVE_MEMORY]
+# [MEMORY]
 
 Memory holds traps and mistakes a session would repeat without it. Memory writes run silently without asking the owner, and `scripts/index.py <memory-dir>` regenerates `MEMORY.md` from file descriptions without manual edits to `MEMORY.md`. Route work by scope before reading or editing files:
 - Creating 1 memory, creating N linked memories, or editing 1 memory -> follow `[01]` through `[07]` directly in this file

@@ -3,7 +3,7 @@ name: names
 description: "Use when naming or renaming a repository, product, app, package, command, or folder, covering identity and structural names"
 ---
 
-# [WRITING_NAMES]
+# [NAMES]
 
 Kind is decided before a word is chosen: identity names belong to what people install, launch, search for, or cite, structural names belong to places inside one. Each kind fails in the other's form.
 

@@ -4,7 +4,7 @@ description: "Use when diagnosing, tuning, benchmarking, or organizing macOS and
 argument-hint: "[diagnose|tune|monitor|wifi|lan|tailscale|remote|vm|bench|audit|capture] [target]"
 ---
 
-# [MACHINE_NETWORK]
+# [NETWORK]
 
 Arguments `$ARGUMENTS` select a mode (`diagnose` by default, or `tune`, `monitor`, `wifi`, `lan`, `tailscale`, `remote`, `vm`, `bench`, `audit`, `capture`) and a target (host, IP, URL, CIDR, interface, SSH host, or tailnet peer) in any order, each identified by form.
 

@@ -3,7 +3,7 @@ name: mapperly
 description: "Use when writing or reviewing a Mapperly mapper, covering mapping at the host boundary"
 ---
 
-# [DOTNET_MAPPERLY]
+# [MAPPERLY]
 
 Covers mapping at the host boundary with `Riok.Mapperly`, which generates member assignments at build time and reports each unmapped member as a diagnostic.
 

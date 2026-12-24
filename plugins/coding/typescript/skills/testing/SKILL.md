@@ -3,7 +3,7 @@ name: testing
 description: "Use when writing, fixing, or reviewing TypeScript tests, covering Vitest and Effect suites, real peers and doubles, controlled time, generated inputs, interfaces, and browsers"
 ---
 
-# [TYPESCRIPT_TESTING]
+# [TESTING]
 
 Suites run by Vitest and Playwright, from the choice of what a test proves to its run.
 

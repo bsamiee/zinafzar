@@ -3,7 +3,7 @@ name: coding
 description: "Use when writing or reviewing Python that runs inside Blender, covering bpy code from data references to host boundaries"
 ---
 
-# [BLENDER_CODING]
+# [CODING]
 
 Code is functional and expression-oriented and runs on Blender's bundled Python 3.13: imports are eager, frozen mappings are `types.MappingProxyType`, `TypeForm` imports from `typing_extensions`, comprehensions flatten through a second `for` clause, and text another program parses escapes each value at its format site (`shlex.join`). A package entry that also runs on 3.15 names its private modules in `__lazy_modules__`, which 3.13 ignores.
 

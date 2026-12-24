@@ -3,7 +3,7 @@ name: execution
 description: "Use when writing or ordering an MSBuild target, covering the execution phase"
 ---
 
-# [MSBUILD_EXECUTION]
+# [EXECUTION]
 
 MSBuild execution phase, from target order to copy-to-output rules.
 

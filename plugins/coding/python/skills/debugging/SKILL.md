@@ -3,7 +3,7 @@ name: debugging
 description: "Use when debugging Python at runtime (failing test, wrong value, swallowed exception, hang, crash, slow or growing process), covering debugpy environments, pytest stops, exception filters, attaches through pdb, and the interpreter's stack, fault, and profiling tools"
 ---
 
-# [PYTHON_DEBUGGING]
+# [DEBUGGING]
 
 Use `code:debugging` for the method, session answers, native stacks, crash reports, and the report.
 

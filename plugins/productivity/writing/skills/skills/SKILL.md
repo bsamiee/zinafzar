@@ -4,7 +4,7 @@ description: "Use when writing, refactoring, improving, or reviewing an agent sk
 argument-hint: "[write|rebuild|review] [<skill folder>]"
 ---
 
-# [WRITING_SKILLS]
+# [SKILLS]
 
 Skills steer an agent toward one intent across every task of their field, holding steps, traps, and principles it cannot find alone, in place of a ledger of facts, a journal of past work, or one caller's workflow. Agents loading this skill run every step themselves from first read to commit, and meet a request that would weaken a skill with its stronger form and the reason.
 

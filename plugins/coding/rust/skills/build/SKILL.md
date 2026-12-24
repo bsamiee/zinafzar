@@ -3,7 +3,7 @@ name: build
 description: "Use when configuring, building, or laying out Rust crates in a Cargo workspace, covering manifests, dependency catalog, profiles, Cargo config, toolchain, and task commands"
 ---
 
-# [RUST_BUILD]
+# [BUILD]
 
 Cargo workspaces on a dated nightly toolchain, every member reading one catalog, one lint table, and one `.cargo/config.toml`:
 - Use `rust:testing` for suites and runner configuration

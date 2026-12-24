@@ -3,7 +3,7 @@ name: effect
 description: "Use when calling an Effect domain module family, covering SQL, persistence, clusters, workflows, event logs, AI, MCP, chat platforms, child processes, workers, CLIs, files, encodings, protobuf, crypto, JOSE, and observability"
 ---
 
-# [TYPESCRIPT_EFFECT]
+# [EFFECT]
 
 Domain module families of `effect` import by path (`effect/<family>`), and `@effect/*` packages add drivers, providers, and bridges.
 

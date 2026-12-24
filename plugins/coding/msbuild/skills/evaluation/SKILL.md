@@ -3,7 +3,7 @@ name: evaluation
 description: "Use when writing or diagnosing an MSBuild declaration, covering the evaluation phase"
 ---
 
-# [MSBUILD_EVALUATION]
+# [EVALUATION]
 
 Evaluation phase of a `Microsoft.NET.Sdk` project, from the import chain to the file that owns each declaration.
 

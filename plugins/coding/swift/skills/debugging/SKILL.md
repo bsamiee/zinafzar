@@ -3,7 +3,7 @@ name: debugging
 description: "Use when Swift code misbehaves at runtime and its cause is unproven (trap, crash with no message, thrown error, hung task, deadlock, data race, executor violation, leak, wrong value, failure of optimized builds alone, failing or crashing test), covering launches without a window, LLDB on Swift values and tasks, runtime flags, sanitizer runs, crash reports, memory graphs, Instruments traces, optimizer bisection, and compiler crashes"
 ---
 
-# [SWIFT_DEBUGGING]
+# [DEBUGGING]
 
 Covers Swift programs, test bundles, and apps on macOS from symptom to proved cause, through commands that need no window. Use `code:debugging` for method, session answers, breakpoints, and cleanup. Use `swift:testing` for test selection, plans, and result bundles. Use `cpp:debugging` for frames and memory of C-family code. Use `cpp:metal` for shader validation and GPU captures.
 
