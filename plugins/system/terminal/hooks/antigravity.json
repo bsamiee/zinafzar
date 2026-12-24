@@ -1,0 +1,1 @@
+{ "zellij": { "SessionStart": [{ "type": "command", "command": "./hooks/antigravity.sh", "timeout": 10 }] } }
